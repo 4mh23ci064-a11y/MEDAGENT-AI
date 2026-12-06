@@ -1,0 +1,30 @@
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+**/.auth_secret
+
+# Local Databases & User Uploads (Private PHI / Avatars)
+*.db
+*.sqlite
+*.sqlite3
+backend/app/data/avatars/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+.vite/
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log

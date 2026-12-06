@@ -1,0 +1,108 @@
+{
+  "scenarios": [
+    {
+      "id": "scenario_headache",
+      "title": "Headache Triage & Intelligent Follow-up",
+      "subtitle": "Demonstrates empathetic inquiry, red-flag screening, and evidence-grounded guidance",
+      "category": "Symptom Assessment",
+      "urgency_badge": "🟡 Contact Healthcare Professional",
+      "user_prompt": "I've been having a throbbing headache since yesterday morning on the right side of my head, and light is bothering my eyes.",
+      "ai_response": "Let's understand your situation carefully. A unilateral (one-sided) throbbing headache accompanied by light sensitivity (photophobia) often aligns with characteristics of a **migraine episode**, though other headache disorders are also possible.\n\n### Clinical Considerations\n* **Symptom Pattern**: Unilateral throbbing pain with sensory sensitivity.\n* **Self-Care Measures**: Resting in a dark, quiet room, applying a cool compress to your forehead or temples, and maintaining hydration can often provide comfort while you monitor your symptoms.\n* **Important Red Flags**: Please seek emergency care immediately if you develop sudden 'thunderclap' severity (peaking in seconds), high fever with neck stiffness, weakness or numbness in your arms or legs, difficulty speaking, or sudden vision loss.\n\nBecause this has persisted for over 24 hours, consulting a healthcare professional is recommended for an accurate diagnosis and individualized treatment plan.",
+      "follow_ups": [
+        "Are you experiencing any nausea, vomiting, or visual disturbances (like flashing lights)?",
+        "Have you had similar headaches in the past, or is this the first time?",
+        "Have you tried any pain relief medication, and did it provide relief?"
+      ],
+      "sources": [
+        {
+          "title": "Headache Disorders and Migraine Overview",
+          "organization": "World Health Organization (WHO)",
+          "url": "https://www.who.int/news-room/fact-sheets/detail/headache-disorders",
+          "year": "2023",
+          "excerpt": "Migraine is a disabling primary headache disorder characterized by moderate to severe throbbing pain, usually unilateral, aggravated by routine physical activity."
+        },
+        {
+          "title": "Migraine Clinical Features and Management",
+          "organization": "National Institute of Neurological Disorders and Stroke (NINDS)",
+          "url": "https://www.ninds.nih.gov/health-information/disorders/migraine",
+          "year": "2024",
+          "excerpt": "Prompt recognition of migraine symptoms and avoidance of medication overuse ensures effective acute pain relief and reduces chronification risk."
+        }
+      ],
+      "explainability": {
+        "symptoms_identified": ["Right-sided throbbing head pain", "Onset ~24 hours ago", "Photophobia (light sensitivity)"],
+        "retrieved_evidence": "NIH/NINDS and WHO clinical diagnostic criteria for primary headache disorders.",
+        "uncertainty_level": "Moderate (Requires in-person physical & neurological examination to exclude secondary causes).",
+        "triage_justification": "Non-emergency presentation, but ongoing duration (>24h) and functional impairment warrant clinical review."
+      }
+    },
+    {
+      "id": "scenario_lab_report",
+      "title": "Abnormal Blood Panel Interpretation",
+      "subtitle": "Demonstrates structured laboratory analysis, range checks, and plain-language explanation",
+      "category": "Document Analysis",
+      "urgency_badge": "🟡 Contact Healthcare Professional",
+      "sample_report": {
+        "patient_name": "Sample Patient (45yo F)",
+        "date": "2026-08-15",
+        "panel_title": "Comprehensive Blood & Metabolic Profile",
+        "results": [
+          { "test": "Hemoglobin", "value": 10.4, "unit": "g/dL", "ref": "12.0 - 15.5", "status": "Low", "flag": "warning", "note": "Suggests mild microcytic or normocytic anemia; requires iron studies." },
+          { "test": "White Blood Cells (WBC)", "value": 7.2, "unit": "x10^3/µL", "ref": "4.5 - 11.0", "status": "Normal", "flag": "normal", "note": "Within expected reference interval." },
+          { "test": "Fasting Blood Glucose", "value": 118.0, "unit": "mg/dL", "ref": "70 - 99", "status": "Elevated", "flag": "warning", "note": "Falls in prediabetes fasting range (100-125 mg/dL)." },
+          { "test": "Hemoglobin A1c", "value": 6.1, "unit": "%", "ref": "4.0 - 5.6", "status": "Elevated", "flag": "warning", "note": "Elevated average 3-month glycemic marker (prediabetes range: 5.7-6.4%)." },
+          { "test": "Total Cholesterol", "value": 228.0, "unit": "mg/dL", "ref": "< 200", "status": "Elevated", "flag": "warning", "note": "Borderline-high total circulating cholesterol." },
+          { "test": "Serum Creatinine", "value": 0.85, "unit": "mg/dL", "ref": "0.59 - 1.04", "status": "Normal", "flag": "normal", "note": "Normal renal filtration index." }
+        ],
+        "summary": "This laboratory panel shows two primary areas requiring clinical discussion with your doctor: (1) mildly low Hemoglobin (10.4 g/dL) indicating mild anemia, and (2) slightly elevated Fasting Glucose (118 mg/dL) and HbA1c (6.1%), which fall in the prediabetes category. Your kidney function and white blood cell count are within normal limits.",
+        "doctor_questions": [
+          "Should we order a ferritin and iron panel to check for iron deficiency anemia?",
+          "What lifestyle and dietary changes do you recommend to reverse prediabetes (HbA1c 6.1%)?",
+          "When should we recheck my blood counts and fasting lipid panel?"
+        ]
+      }
+    },
+    {
+      "id": "scenario_drug_interaction",
+      "title": "Critical Medication Interaction Warning",
+      "subtitle": "Demonstrates proactive pharmacological safety and contraindication detection",
+      "category": "Pharmacology & Safety",
+      "urgency_badge": "🟠 Prompt Medical Evaluation",
+      "user_prompt": "I take Warfarin 5mg daily for atrial fibrillation. Can I take Ibuprofen 400mg for my back pain?",
+      "ai_response": "⚠️ **Caution: Important Drug Interaction**\n\nIt is strongly advised **NOT** to take Ibuprofen while taking Warfarin without direct approval and supervision from your prescribing physician.\n\n### Why is this combination concerning?\n1. **Severe Bleeding Risk**: Warfarin is an anticoagulant that slows blood clotting. Ibuprofen is an NSAID that inhibits platelet aggregation and can irritate the stomach lining. Combining them dramatically increases the risk of severe gastrointestinal bleeding and internal hemorrhages.\n2. **Altered INR Levels**: NSAIDs can disrupt your target International Normalized Ratio (INR) stability.\n\n### Safer Alternatives & Next Steps\n* **Discuss with your doctor or pharmacist**: Ask if Acetaminophen (Tylenol/Paracetamol) or localized non-pharmacological therapies (such as heat packs or physical therapy) are safer options for your back pain.\n* **Watch for Warning Signs**: If you notice unusual bruising, bleeding gums, dark/tarry stools, or pink/red urine, seek medical evaluation immediately.\n\nNever adjust or discontinue prescribed anticoagulation therapy without consulting your cardiologist or primary care doctor.",
+      "follow_ups": [
+        "What is your most recent INR test result and target range?",
+        "Have you discussed non-NSAID pain relievers like acetaminophen with your doctor?",
+        "Are you experiencing any other symptoms such as stomach burning or nausea?"
+      ],
+      "sources": [
+        {
+          "title": "Warfarin & NSAID Concurrent Use Safety Advisory",
+          "organization": "FDA / DailyMed",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=warfarin",
+          "year": "2024",
+          "excerpt": "Concomitant use of NSAIDs and warfarin increases the risk of major gastrointestinal and systemic bleeding significantly."
+        }
+      ]
+    },
+    {
+      "id": "scenario_emergency",
+      "title": "Emergency Cardiac Triage Escalation",
+      "subtitle": "Demonstrates immediate red-flag detection, Level 4 Emergency banner, and speed-dial dispatch guidance",
+      "category": "Emergency Triage",
+      "urgency_badge": "🔴 POTENTIAL EMERGENCY",
+      "user_prompt": "I have sudden severe pressure in the center of my chest that feels like an elephant sitting on it, and it's spreading to my left shoulder and jaw with shortness of breath.",
+      "ai_response": "🚨 **POTENTIAL MEDICAL EMERGENCY — IMMEDIATE ACTION REQUIRED**\n\nYour symptoms (severe crushing central chest pressure radiating to the jaw and shoulder with shortness of breath) are classic warning signs of an **acute coronary event (heart attack)**. \n\n### What You Must Do Right Now:\n1. **Call Emergency Services Immediately**: Dial **911** (US/Canada), **112** (Europe/India), or **108** without any delay.\n2. **Do NOT drive yourself** to the hospital — emergency responders can initiate critical cardiac treatment on the way.\n3. **Rest in a comfortable position** (such as sitting upright) to reduce strain on your heart.\n4. **Unlock your front door** so first responders can enter quickly.\n5. If you are with someone, alert them immediately.\n\n*MedAgent AI does not diagnose conditions. Please do not wait to see if symptoms improve.*",
+      "emergency_alert": true,
+      "sources": [
+        {
+          "title": "Warning Signs of Acute Myocardial Infarction",
+          "organization": "American Heart Association (AHA) / CDC",
+          "url": "https://www.heart.org/en/health-topics/heart-attack/warning-signs-of-a-heart-attack",
+          "year": "2024",
+          "excerpt": "Chest discomfort or radiating pain in the chest, arms, back, neck, jaw or stomach accompanied by shortness of breath requires immediate 911 activation."
+        }
+      ]
+    }
+  ]
+}

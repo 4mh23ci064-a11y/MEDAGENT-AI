@@ -1,0 +1,216 @@
+{
+  "panels": [
+    {
+      "panel_id": "cbc",
+      "panel_name": "Complete Blood Count (CBC) with Differential",
+      "tests": [
+        {
+          "test_name": "Hemoglobin",
+          "aliases": ["Hb", "Hgb"],
+          "unit": "g/dL",
+          "min_normal": 13.5,
+          "max_normal": 17.5,
+          "female_min": 12.0,
+          "female_max": 15.5,
+          "critical_low": 7.0,
+          "critical_high": 20.0,
+          "interpretation_low": "Low hemoglobin indicates anemia, which may cause fatigue, pale skin, shortness of breath, or dizziness. Common causes include iron deficiency, chronic blood loss, or vitamin deficiencies.",
+          "interpretation_high": "Elevated hemoglobin (polycythemia) can occur from chronic hypoxia (smoking, COPD, high altitude), dehydration, or marrow disorders.",
+          "clinical_action": "Discuss with your physician to evaluate ferritin, vitamin B12, folate, and potential sources of occult blood loss."
+        },
+        {
+          "test_name": "White Blood Cell Count (WBC)",
+          "aliases": ["WBC", "Leukocyte Count"],
+          "unit": "x10^3/µL",
+          "min_normal": 4.5,
+          "max_normal": 11.0,
+          "critical_low": 2.0,
+          "critical_high": 30.0,
+          "interpretation_low": "Leukopenia increases susceptibility to infection. May result from viral infections, autoimmune conditions, bone marrow suppression, or certain medications.",
+          "interpretation_high": "Leukocytosis typically reflects an active physiological response to infection, inflammation, physical stress, tissue trauma, or hematologic conditions.",
+          "clinical_action": "Correlate with clinical symptoms such as fever, localized pain, or recent infections. Repeat with manual differential if persistently abnormal."
+        },
+        {
+          "test_name": "Platelets",
+          "aliases": ["PLT", "Platelet Count"],
+          "unit": "x10^3/µL",
+          "min_normal": 150.0,
+          "max_normal": 450.0,
+          "critical_low": 50.0,
+          "critical_high": 1000.0,
+          "interpretation_low": "Thrombocytopenia increases risk of easy bruising, petechiae, or prolonged bleeding.",
+          "interpretation_high": "Thrombocytosis can be reactive (due to acute phase inflammation, iron deficiency) or primary (essential thrombocythemia).",
+          "clinical_action": "Review current medications (heparin, NSAIDs) and evaluate for symptoms of abnormal bleeding or clotting."
+        },
+        {
+          "test_name": "Hematocrit",
+          "aliases": ["HCT", "Packed Cell Volume"],
+          "unit": "%",
+          "min_normal": 38.8,
+          "max_normal": 50.0,
+          "female_min": 34.9,
+          "female_max": 44.5,
+          "critical_low": 21.0,
+          "critical_high": 60.0,
+          "interpretation_low": "Low hematocrit correlates with anemia and diminished oxygen carrying capacity.",
+          "interpretation_high": "Elevated hematocrit may reflect hemoconcentration/dehydration or polycythemia.",
+          "clinical_action": "Assess hydration status alongside red cell indices (MCV, MCH, RDW)."
+        }
+      ]
+    },
+    {
+      "panel_id": "lipid_panel",
+      "panel_name": "Comprehensive Lipid Panel",
+      "tests": [
+        {
+          "test_name": "Total Cholesterol",
+          "aliases": ["Total Chol", "Cholesterol"],
+          "unit": "mg/dL",
+          "min_normal": 125.0,
+          "max_normal": 200.0,
+          "critical_low": 80.0,
+          "critical_high": 300.0,
+          "interpretation_low": "Very low cholesterol is uncommon but can be seen in severe malnutrition or liver disease.",
+          "interpretation_high": "Elevated total cholesterol increases long-term risk of atherosclerotic cardiovascular disease and coronary artery plaque formation.",
+          "clinical_action": "Calculate 10-year ASCVD risk score with your physician and discuss dietary modifications and statin therapy if indicated."
+        },
+        {
+          "test_name": "LDL Cholesterol (Direct / Calc)",
+          "aliases": ["LDL", "Bad Cholesterol", "LDL-C"],
+          "unit": "mg/dL",
+          "min_normal": 0.0,
+          "max_normal": 100.0,
+          "critical_low": 20.0,
+          "critical_high": 190.0,
+          "interpretation_low": "Optimal target range, especially in patients with existing cardiovascular disease.",
+          "interpretation_high": "High LDL promotes arterial plaque deposition and arterial narrowing.",
+          "clinical_action": "Primary target for lipid-lowering lifestyle changes and pharmacological interventions."
+        },
+        {
+          "test_name": "HDL Cholesterol",
+          "aliases": ["HDL", "Good Cholesterol", "HDL-C"],
+          "unit": "mg/dL",
+          "min_normal": 40.0,
+          "max_normal": 90.0,
+          "female_min": 50.0,
+          "female_max": 90.0,
+          "critical_low": 25.0,
+          "critical_high": 120.0,
+          "interpretation_low": "Low HDL is an independent risk factor for cardiovascular disease.",
+          "interpretation_high": "High HDL is generally cardioprotective ('reverse cholesterol transport').",
+          "clinical_action": "Aerobic exercise, smoking cessation, and Mediterranean dietary habits support higher HDL."
+        },
+        {
+          "test_name": "Triglycerides",
+          "aliases": ["TRIG", "TG"],
+          "unit": "mg/dL",
+          "min_normal": 30.0,
+          "max_normal": 150.0,
+          "critical_low": 10.0,
+          "critical_high": 500.0,
+          "interpretation_low": "Generally benign.",
+          "interpretation_high": "Elevated triglycerides (>150 mg/dL) increase cardiovascular risk; extreme levels (>500 mg/dL) increase acute pancreatitis risk.",
+          "clinical_action": "Limit refined carbohydrates, sugars, and alcohol. Re-evaluate fasting glucose and liver profile."
+        }
+      ]
+    },
+    {
+      "panel_id": "metabolic_panel",
+      "panel_name": "Comprehensive Metabolic Panel (CMP)",
+      "tests": [
+        {
+          "test_name": "Fasting Blood Glucose",
+          "aliases": ["Glucose", "FBS", "Blood Sugar"],
+          "unit": "mg/dL",
+          "min_normal": 70.0,
+          "max_normal": 99.0,
+          "critical_low": 50.0,
+          "critical_high": 400.0,
+          "interpretation_low": "Hypoglycemia causes dizziness, tremor, diaphoresis, and altered mental status. Requires prompt simple carbohydrate intake.",
+          "interpretation_high": "100-125 mg/dL indicates prediabetes; ≥126 mg/dL on two occasions meets criteria for diabetes mellitus.",
+          "clinical_action": "Confirm with HbA1c testing and initiate lifestyle and metabolic management."
+        },
+        {
+          "test_name": "Hemoglobin A1c (HbA1c)",
+          "aliases": ["A1c", "Glycated Hemoglobin"],
+          "unit": "%",
+          "min_normal": 4.0,
+          "max_normal": 5.6,
+          "critical_low": 3.0,
+          "critical_high": 14.0,
+          "interpretation_low": "Normal average 3-month glycemic control.",
+          "interpretation_high": "5.7% - 6.4% indicates prediabetes; ≥6.5% indicates diabetes mellitus.",
+          "clinical_action": "Consult your healthcare professional to establish individualized target goals (usually <7.0% for most adults with diabetes)."
+        },
+        {
+          "test_name": "Serum Creatinine",
+          "aliases": ["Creatinine", "Cr"],
+          "unit": "mg/dL",
+          "min_normal": 0.74,
+          "max_normal": 1.35,
+          "female_min": 0.59,
+          "female_max": 1.04,
+          "critical_low": 0.3,
+          "critical_high": 4.0,
+          "interpretation_low": "Low creatinine is usually benign, seen in low muscle mass or pregnancy.",
+          "interpretation_high": "Elevated creatinine indicates decreased renal filtration (acute kidney injury or chronic kidney disease).",
+          "clinical_action": "Calculate estimated GFR (eGFR), assess hydration, review nephrotoxic medications, and recheck urinalysis."
+        },
+        {
+          "test_name": "Estimated Glomerular Filtration Rate (eGFR)",
+          "aliases": ["eGFR", "GFR"],
+          "unit": "mL/min/1.73m2",
+          "min_normal": 90.0,
+          "max_normal": 140.0,
+          "critical_low": 15.0,
+          "critical_high": 200.0,
+          "interpretation_low": "Values <60 mL/min for >3 months indicate chronic kidney disease; <15 mL/min indicates kidney failure.",
+          "interpretation_high": "Normal healthy renal clearance.",
+          "clinical_action": "Requires nephrology evaluation, strict blood pressure control, and medication dose adjustments."
+        },
+        {
+          "test_name": "Alanine Aminotransferase (ALT)",
+          "aliases": ["ALT", "SGPT"],
+          "unit": "U/L",
+          "min_normal": 7.0,
+          "max_normal": 56.0,
+          "critical_low": 0.0,
+          "critical_high": 1000.0,
+          "interpretation_low": "Normal.",
+          "interpretation_high": "Elevated ALT indicates hepatocellular injury or inflammation (fatty liver, viral hepatitis, medication-induced, alcohol).",
+          "clinical_action": "Evaluate AST/ALT ratio, viral hepatitis serologies, and hepatic ultrasound if chronically elevated."
+        }
+      ]
+    },
+    {
+      "panel_id": "thyroid_panel",
+      "panel_name": "Thyroid Function Panel",
+      "tests": [
+        {
+          "test_name": "Thyroid Stimulating Hormone (TSH)",
+          "aliases": ["TSH", "Thyrotropin"],
+          "unit": "mIU/L",
+          "min_normal": 0.45,
+          "max_normal": 4.5,
+          "critical_low": 0.05,
+          "critical_high": 20.0,
+          "interpretation_low": "Suppressed TSH suggests hyperthyroidism (overactive thyroid), causing palpitations, heat intolerance, weight loss, and tremor.",
+          "interpretation_high": "Elevated TSH indicates primary hypothyroidism (underactive thyroid), leading to fatigue, weight gain, cold intolerance, dry skin, and constipation.",
+          "clinical_action": "Measure Free T4 and Free T3. If hypothyroidism is confirmed, discuss thyroid hormone replacement therapy (levothyroxine)."
+        },
+        {
+          "test_name": "Free Thyroxine (Free T4)",
+          "aliases": ["FT4", "Free T4"],
+          "unit": "ng/dL",
+          "min_normal": 0.8,
+          "max_normal": 1.8,
+          "critical_low": 0.3,
+          "critical_high": 4.0,
+          "interpretation_low": "Low Free T4 confirms clinical hypothyroidism when paired with elevated TSH.",
+          "interpretation_high": "High Free T4 confirms thyrotoxicosis/hyperthyroidism.",
+          "clinical_action": "Correlate with TSH for definitive diagnosis and endocrine management."
+        }
+      ]
+    }
+  ]
+}

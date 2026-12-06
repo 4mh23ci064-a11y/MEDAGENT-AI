@@ -1,0 +1,841 @@
+{
+  "conditions": [
+    {
+      "id": "tension_headache",
+      "name": "Tension-Type Headache",
+      "category": "Neurological",
+      "urgency_level": "GENERAL",
+      "summary": "Tension headaches are the most common type of headache, characterized by a dull, aching band-like pain around the forehead or back of the head and neck. They are usually triggered by stress, poor posture, eye strain, or dehydration.",
+      "symptoms": ["Dull aching head pain", "Sensation of tightness or pressure across forehead", "Tenderness on scalp, neck, and shoulder muscles", "Bilateral pain", "No nausea or vomiting typically"],
+      "red_flags": ["Sudden severe thunderclap onset", "Fever with neck stiffness", "Confusion or altered mental status", "Focal neurological deficits", "Headache after head trauma"],
+      "self_care": ["Adequate hydration (8-10 glasses water/day)", "Stress management and relaxation", "Gentle neck stretches", "Consistent sleep schedule", "Paracetamol 500mg or Ibuprofen 400mg for adults if no contraindication"],
+      "when_to_seek_care": "Seek prompt medical care if headaches become daily, progressively worsen, wake you from sleep, or are accompanied by visual disturbances.",
+      "sources": [{"title": "Tension Headache", "organization": "NIH MedlinePlus", "url": "https://medlineplus.gov/ency/article/000797.htm", "year": "2024", "excerpt": "Tension headaches occur when neck and scalp muscles become tense or contract."}]
+    },
+    {
+      "id": "migraine",
+      "name": "Migraine Headache",
+      "category": "Neurological",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A neurological condition with recurrent attacks of moderate to severe throbbing pain, usually one-sided, often with nausea, vomiting, and sensitivity to light and sound. Can last 4-72 hours.",
+      "symptoms": ["Throbbing or pulsing head pain (one side)", "Sensitivity to light and sound", "Nausea and vomiting", "Visual aura (flashing lights, blind spots)", "Worsens with physical activity"],
+      "red_flags": ["First migraine after age 50", "Sudden onset reaching peak in seconds", "Weakness on one side of body", "Persistent visual loss", "High fever with stiff neck"],
+      "self_care": ["Rest in a dark, quiet room", "Cold compress on forehead", "Hydration", "Avoid triggers: chocolate, alcohol, strong smells", "Sumatriptan or Paracetamol if prescribed"],
+      "when_to_seek_care": "Consult a physician for attacks occurring more than twice a month or not responding to OTC medication.",
+      "sources": [{"title": "Migraine", "organization": "NINDS", "url": "https://www.ninds.nih.gov/health-information/disorders/migraine", "year": "2024", "excerpt": "Migraine is a complex disorder characterized by recurrent episodes of headache."}]
+    },
+    {
+      "id": "heart_attack",
+      "name": "Heart Attack (Myocardial Infarction)",
+      "category": "Cardiovascular",
+      "urgency_level": "POTENTIAL_EMERGENCY",
+      "summary": "A life-threatening emergency where blood flow to the heart is blocked, causing heart muscle damage. Every minute counts — call emergency services immediately.",
+      "symptoms": ["Crushing chest pain or pressure", "Pain radiating to jaw, neck, left arm, or back", "Shortness of breath", "Cold sweat, nausea, dizziness", "Sudden extreme fatigue"],
+      "red_flags": ["Any chest pain lasting more than 5 minutes", "Chest pain with syncope (fainting)", "Severe breathlessness with bluish lips"],
+      "self_care": ["Call 108 / 112 / 911 IMMEDIATELY", "Do NOT drive yourself", "Chew Aspirin 325mg if available and no allergy", "Rest, stay calm, loosen tight clothing"],
+      "when_to_seek_care": "IMMEDIATE EMERGENCY — Do not wait. Call 108 now.",
+      "sources": [{"title": "Heart Attack Warning Signs", "organization": "American Heart Association", "url": "https://www.heart.org", "year": "2024", "excerpt": "Chest discomfort lasting more than a few minutes is the most common warning sign."}]
+    },
+    {
+      "id": "hypertension",
+      "name": "Hypertension (High Blood Pressure)",
+      "category": "Cardiovascular",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A chronic condition where blood pressure is consistently above 140/90 mmHg. Often called the 'silent killer' as it has no symptoms but damages heart, kidneys, and blood vessels over time.",
+      "symptoms": ["Usually no symptoms", "Morning headaches in severe cases", "Blurred vision", "Nosebleeds", "Dizziness"],
+      "red_flags": ["BP above 180/120 mmHg (hypertensive crisis)", "Severe headache with chest pain or vision changes", "Confusion or slurred speech"],
+      "self_care": ["Low-sodium diet (DASH diet)", "Daily 30-minute exercise", "Limit alcohol", "Quit smoking", "Regular BP monitoring at home", "Take prescribed medications: Amlodipine, Losartan, Atenolol as directed"],
+      "when_to_seek_care": "Schedule regular checkups. Go to ER if BP exceeds 180/120.",
+      "sources": [{"title": "High Blood Pressure", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension", "year": "2023", "excerpt": "Hypertension affects about 1.28 billion adults worldwide."}]
+    },
+    {
+      "id": "diabetes_type2",
+      "name": "Type 2 Diabetes Mellitus",
+      "category": "Endocrine/Metabolic",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A chronic metabolic condition where blood sugar (glucose) is too high because the body doesn't use insulin effectively. India has one of the highest rates of diabetes globally.",
+      "symptoms": ["Increased thirst and urination", "Unexplained weight loss", "Extreme hunger", "Blurred vision", "Slow healing wounds", "Fatigue", "Tingling or numbness in hands/feet"],
+      "red_flags": ["Blood sugar above 400 mg/dL", "Extreme confusion or unconsciousness (diabetic coma)", "Fruity breath odour (DKA)", "Severe abdominal pain with vomiting"],
+      "self_care": ["Monitor blood sugar regularly", "Low carbohydrate, high fibre diet", "Regular exercise (30 min/day)", "Take Metformin as prescribed", "Foot care — inspect daily", "Stay hydrated"],
+      "when_to_seek_care": "Regular HbA1c testing every 3 months. Seek immediate care if blood sugar is critically high or low.",
+      "sources": [{"title": "Diabetes", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/diabetes", "year": "2023", "excerpt": "The number of people with diabetes has risen from 108 million in 1980 to 422 million in 2014."}]
+    },
+    {
+      "id": "diabetes_type1",
+      "name": "Type 1 Diabetes Mellitus",
+      "category": "Endocrine/Metabolic",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "An autoimmune condition where the pancreas produces little or no insulin. Usually diagnosed in children and young adults. Requires lifelong insulin therapy.",
+      "symptoms": ["Sudden onset excessive thirst", "Frequent urination", "Weight loss despite eating", "Fatigue", "Blurred vision", "Fruity-smelling breath"],
+      "red_flags": ["Diabetic ketoacidosis (DKA) — fruity breath, rapid breathing, confusion", "Severe hypoglycemia — shakiness, sweating, loss of consciousness"],
+      "self_care": ["Insulin injections as prescribed (do not skip)", "Carbohydrate counting", "Regular blood glucose monitoring", "Carry glucose tablets for low blood sugar", "Medical ID bracelet"],
+      "when_to_seek_care": "Seek emergency care for DKA symptoms. Regular endocrinology follow-up.",
+      "sources": [{"title": "Type 1 Diabetes", "organization": "CDC", "url": "https://www.cdc.gov/diabetes/basics/type1.html", "year": "2024", "excerpt": "Type 1 diabetes is thought to be caused by an autoimmune reaction."}]
+    },
+    {
+      "id": "fever",
+      "name": "Fever",
+      "category": "General Medicine",
+      "urgency_level": "GENERAL",
+      "summary": "Fever is a body temperature above 38°C (100.4°F). It is not a disease but a symptom of infection (bacterial or viral), inflammation, or other medical conditions. Most fevers resolve in 3-5 days.",
+      "symptoms": ["Body temperature above 38°C (100.4°F)", "Chills and shivering", "Sweating", "Headache", "Muscle aches", "Weakness and fatigue", "Loss of appetite"],
+      "red_flags": ["Temperature above 40°C (104°F)", "Fever lasting more than 5 days in adults", "Stiff neck with fever (meningitis sign)", "Severe rash with fever", "Seizure with fever in children", "Difficulty breathing with fever"],
+      "self_care": ["Paracetamol 500mg–1g every 6 hours (adults)", "Ibuprofen 400mg every 8 hours if no gastric issues", "Drink plenty of fluids and water", "Sponge bath with lukewarm water", "Rest", "Light clothing"],
+      "when_to_seek_care": "See a doctor if fever exceeds 39.5°C, lasts more than 3 days, or is accompanied by rash, stiff neck, or difficulty breathing.",
+      "sources": [{"title": "Fever in Adults", "organization": "NIH MedlinePlus", "url": "https://medlineplus.gov/fever.html", "year": "2024", "excerpt": "A fever is a body temperature of 38°C or higher. Most fevers are caused by infections."}]
+    },
+    {
+      "id": "cold_flu",
+      "name": "Common Cold & Influenza (Flu)",
+      "category": "Respiratory",
+      "urgency_level": "GENERAL",
+      "summary": "Common cold is a mild viral upper respiratory infection. Influenza (flu) is more severe with sudden onset of high fever, body aches, and fatigue.",
+      "symptoms": ["Runny or stuffy nose", "Sore throat", "Cough", "Sneezing", "Mild fever (cold) or high fever (flu)", "Body aches and headache (flu)", "Extreme fatigue (flu)"],
+      "red_flags": ["Difficulty breathing or rapid breathing", "Persistent chest pain", "Confusion or altered mental status", "Severe or persistent vomiting", "Symptoms that improve then return worse"],
+      "self_care": ["Rest and sleep", "Drink warm fluids — water, soups, ginger tea, kadha", "Steam inhalation", "Honey with warm water for sore throat", "Paracetamol for fever and pain", "Cetirizine for runny nose"],
+      "when_to_seek_care": "Seek care if fever exceeds 39.5°C, breathing difficulty, or no improvement after 7 days.",
+      "sources": [{"title": "Common Cold", "organization": "CDC", "url": "https://www.cdc.gov/antibiotic-use/colds.html", "year": "2024", "excerpt": "Colds are caused by viruses. Antibiotics do not treat viral infections."}]
+    },
+    {
+      "id": "dengue",
+      "name": "Dengue Fever",
+      "category": "Infectious Disease",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "A mosquito-borne viral infection common in tropical countries including India. Causes high fever, severe headache, pain behind eyes, muscle and joint pain, and rash. Can progress to severe dengue (dengue hemorrhagic fever) which is life-threatening.",
+      "symptoms": ["Sudden high fever (39-40°C)", "Severe headache", "Pain behind the eyes", "Severe muscle and joint pain ('breakbone fever')", "Nausea and vomiting", "Skin rash appearing 2-5 days after fever", "Mild bleeding (nose/gums)"],
+      "red_flags": ["Severe abdominal pain", "Persistent vomiting", "Bleeding from nose, gums, or skin", "Blood in urine or stool", "Rapid breathing", "Restlessness or lethargy", "Platelet count below 100,000"],
+      "self_care": ["Complete bed rest", "Drink plenty of fluids and ORS", "Paracetamol for fever — DO NOT take Aspirin or Ibuprofen (can worsen bleeding)", "Mosquito protection", "Monitor platelet count with daily blood tests"],
+      "when_to_seek_care": "Visit hospital immediately for blood tests. Hospitalize if platelet count drops or warning signs appear.",
+      "sources": [{"title": "Dengue and Severe Dengue", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/dengue-and-severe-dengue", "year": "2023", "excerpt": "Dengue is a viral infection that spreads from mosquitoes to people."}]
+    },
+    {
+      "id": "malaria",
+      "name": "Malaria",
+      "category": "Infectious Disease",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "A life-threatening disease caused by Plasmodium parasites transmitted through the bites of infected female Anopheles mosquitoes. Common in tropical India. Treatable if diagnosed early.",
+      "symptoms": ["Cyclical fever with chills and sweating", "Headache and muscle aches", "Nausea and vomiting", "Fatigue", "Symptoms occurring every 48-72 hours"],
+      "red_flags": ["Cerebral malaria — confusion, seizures, coma", "Severe anemia", "Jaundice with dark urine", "Breathing difficulty", "High parasitemia"],
+      "self_care": ["Complete the full course of antimalarial tablets as prescribed (Chloroquine, Artemisinin)", "Stay hydrated", "Avoid mosquito exposure (nets, repellents)", "Rest"],
+      "when_to_seek_care": "Go to hospital for malaria rapid test or blood smear. Seek emergency care for confusion, seizures, or dark urine.",
+      "sources": [{"title": "Malaria Fact Sheet", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/malaria", "year": "2023", "excerpt": "Malaria is caused by Plasmodium parasites. The parasites are spread most commonly through the bites of infected female Anopheles mosquitoes."}]
+    },
+    {
+      "id": "typhoid",
+      "name": "Typhoid Fever",
+      "category": "Infectious Disease",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "A bacterial infection caused by Salmonella typhi, spread through contaminated food and water. Common in India. Presents as prolonged fever, weakness, stomach pain, headache.",
+      "symptoms": ["Prolonged high fever (gradually increasing over days)", "Severe headache", "Weakness and fatigue", "Stomach pain", "Constipation or diarrhea", "Loss of appetite", "Rose-coloured spots on chest (in some cases)"],
+      "red_flags": ["Intestinal perforation — sudden severe abdominal pain", "Intestinal bleeding — blood in stool", "Encephalopathy — confusion, altered consciousness"],
+      "self_care": ["Antibiotics as prescribed (Ciprofloxacin, Azithromycin, or Cefixime)", "Bed rest", "Soft and easily digestible food", "Plenty of fluids", "Avoid raw food or street food during recovery"],
+      "when_to_seek_care": "Consult doctor for Widal test or blood culture. Hospitalize if severe symptoms, intestinal bleeding, or perforation.",
+      "sources": [{"title": "Typhoid Fever", "organization": "CDC", "url": "https://www.cdc.gov/typhoid-fever/index.html", "year": "2024", "excerpt": "Typhoid fever and paratyphoid fever are serious bacterial infections."}]
+    },
+    {
+      "id": "asthma",
+      "name": "Asthma",
+      "category": "Respiratory",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A chronic lung disease that causes inflammation and narrowing of the airways, leading to recurrent episodes of wheezing, breathlessness, chest tightness, and coughing, especially at night or early morning.",
+      "symptoms": ["Wheezing (whistling sound when breathing)", "Shortness of breath", "Chest tightness", "Coughing (especially at night)", "Symptoms triggered by allergens, exercise, cold air, or smoke"],
+      "red_flags": ["Unable to speak in full sentences due to breathlessness", "Bluish lips or fingertips (cyanosis)", "No relief from rescue inhaler after 2 puffs", "Rapid breathing with use of neck and chest muscles"],
+      "self_care": ["Use Salbutamol (Ventolin) inhaler as rescue medication", "Avoid triggers (dust, pollen, smoke, pets)", "Use corticosteroid inhaler daily for prevention", "Breathing exercises", "Keep peak flow meter at home"],
+      "when_to_seek_care": "Seek emergency care for severe attacks not responding to inhaler. Regular pulmonologist review for long-term control.",
+      "sources": [{"title": "Asthma", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/asthma", "year": "2023", "excerpt": "Asthma is a major noncommunicable disease affecting both children and adults."}]
+    },
+    {
+      "id": "pneumonia",
+      "name": "Pneumonia",
+      "category": "Respiratory",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "An infection that inflames the air sacs (alveoli) in one or both lungs. Can be caused by bacteria, viruses, or fungi. More dangerous in elderly, young children, and immunocompromised patients.",
+      "symptoms": ["High fever with chills", "Cough with phlegm (yellow, green, or blood-tinged)", "Chest pain that worsens with breathing or coughing", "Shortness of breath", "Fatigue and muscle aches", "Confusion (in elderly)"],
+      "red_flags": ["Oxygen saturation below 94%", "Severe breathing difficulty", "Bluish lips", "Confusion or altered consciousness", "Inability to eat or drink"],
+      "self_care": ["Complete antibiotic course as prescribed (Amoxicillin, Azithromycin)", "Rest", "Plenty of fluids", "Fever management with Paracetamol", "Deep breathing exercises"],
+      "when_to_seek_care": "Hospital evaluation required. X-ray to confirm. ICU if oxygen saturation drops below 90%.",
+      "sources": [{"title": "Pneumonia", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/pneumonia", "year": "2023", "excerpt": "Pneumonia accounts for 14% of all deaths of children under 5 years old."}]
+    },
+    {
+      "id": "tuberculosis",
+      "name": "Tuberculosis (TB)",
+      "category": "Infectious Disease",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "A serious bacterial infection caused by Mycobacterium tuberculosis, primarily affecting the lungs. India has the highest TB burden globally. TB is curable with a 6-month treatment course.",
+      "symptoms": ["Persistent cough lasting more than 3 weeks", "Coughing up blood or phlegm", "Night sweats", "Unexplained weight loss", "Fever", "Chest pain", "Extreme fatigue"],
+      "red_flags": ["Coughing blood (haemoptysis)", "Severe breathlessness", "Multi-drug resistant TB (MDR-TB) symptoms"],
+      "self_care": ["Complete full 6-month DOTS treatment — stopping early causes drug resistance", "Nutritious diet with protein-rich food", "Good ventilation in home", "Sunlight exposure", "Cover mouth when coughing"],
+      "when_to_seek_care": "Get sputum test and chest X-ray. TB is notifiable — treatment is FREE under government DOTS program.",
+      "sources": [{"title": "Tuberculosis", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/tuberculosis", "year": "2023", "excerpt": "TB is one of the top 10 causes of death worldwide."}]
+    },
+    {
+      "id": "uti",
+      "name": "Urinary Tract Infection (UTI)",
+      "category": "Urology/Nephrology",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A bacterial infection affecting the urinary system (urethra, bladder, ureters, or kidneys). More common in women. Causes burning urination, frequent urge to urinate, and pelvic discomfort.",
+      "symptoms": ["Burning or painful urination", "Frequent urge to urinate with small amounts", "Cloudy, dark, or foul-smelling urine", "Pelvic pain or pressure (in women)", "Blood in urine (hematuria)", "Low-grade fever"],
+      "red_flags": ["High fever with chills (kidney infection — pyelonephritis)", "Flank or back pain", "Nausea and vomiting with urinary symptoms", "Symptoms in men (uncommon — needs urgent evaluation)"],
+      "self_care": ["Drink 2-3 litres of water per day", "Complete antibiotic course (Ciprofloxacin, Nitrofurantoin, or Trimethoprim as prescribed)", "Urinate frequently — don't hold urine", "Cranberry juice may help mild cases", "Maintain hygiene"],
+      "when_to_seek_care": "See a doctor for urine culture and appropriate antibiotic. Seek emergency care for high fever, back pain, or vomiting.",
+      "sources": [{"title": "Urinary Tract Infections", "organization": "NIH MedlinePlus", "url": "https://medlineplus.gov/urinarytractinfections.html", "year": "2024", "excerpt": "UTIs are the second most common type of infection in the body."}]
+    },
+    {
+      "id": "kidney_stones",
+      "name": "Kidney Stones (Nephrolithiasis)",
+      "category": "Urology/Nephrology",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "Hard deposits of minerals and salts that form inside the kidneys. Can cause severe, sharp pain in the flank, lower abdomen, or groin. Small stones often pass on their own; larger ones may require treatment.",
+      "symptoms": ["Sudden severe flank pain (renal colic) — can be excruciating", "Pain radiating to lower abdomen and groin", "Nausea and vomiting", "Blood in urine (pink, red, or brown)", "Frequent urination with pain", "Fever if infection present"],
+      "red_flags": ["High fever with kidney stone (infected obstructed kidney — emergency)", "Complete inability to urinate", "Intractable vomiting"],
+      "self_care": ["Drink 3-4 litres of water per day", "Pain relief with Diclofenac or Tramadol as prescribed", "Avoid oxalate-rich foods (spinach, nuts, chocolate) for calcium-oxalate stones", "Lemon juice may help dissolve some stones"],
+      "when_to_seek_care": "Ultrasound or CT scan required. Hospitalize for intractable pain, fever, or inability to pass urine.",
+      "sources": [{"title": "Kidney Stones", "organization": "NIDDK NIH", "url": "https://www.niddk.nih.gov/health-information/urologic-diseases/kidney-stones", "year": "2024", "excerpt": "Kidney stones form when substances in your urine become too concentrated."}]
+    },
+    {
+      "id": "anemia",
+      "name": "Anemia (Low Haemoglobin)",
+      "category": "Haematology",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A condition in which there are not enough healthy red blood cells to carry adequate oxygen to the body's tissues. Iron deficiency anemia is the most common type, especially in women and children in India.",
+      "symptoms": ["Fatigue and weakness", "Pale skin, gums, and inner eyelids", "Shortness of breath on exertion", "Dizziness", "Rapid or irregular heartbeat", "Headache", "Cold hands and feet", "Brittle nails"],
+      "red_flags": ["Severe breathlessness at rest", "Chest pain with anemia", "Haemoglobin below 7 g/dL", "Black or tarry stools (internal bleeding)"],
+      "self_care": ["Iron-rich foods: spinach, lentils (dal), jaggery (gur), dates, beetroot, pomegranate", "Vitamin C alongside iron-rich foods to improve absorption", "Iron supplements as prescribed (Ferrous sulphate)", "Cook in iron cookware", "Treat underlying cause"],
+      "when_to_seek_care": "Complete blood count (CBC) test to confirm. Seek evaluation for severe symptoms or Hb below 8 g/dL.",
+      "sources": [{"title": "Anemia", "organization": "WHO", "url": "https://www.who.int/health-topics/anaemia", "year": "2023", "excerpt": "Anaemia affects 1.62 billion people globally."}]
+    },
+    {
+      "id": "hypothyroidism",
+      "name": "Hypothyroidism (Underactive Thyroid)",
+      "category": "Endocrine",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A condition in which the thyroid gland doesn't produce enough thyroid hormone. Causes metabolism to slow down leading to fatigue, weight gain, cold intolerance, and depression.",
+      "symptoms": ["Fatigue and sluggishness", "Increased sensitivity to cold", "Constipation", "Unexplained weight gain", "Puffy face", "Dry skin and hair", "Slowed heart rate", "Depression", "Memory problems"],
+      "red_flags": ["Myxoedema coma — rare emergency with severe hypothyroidism", "Severe swelling of thyroid (goitre) causing difficulty swallowing or breathing"],
+      "self_care": ["Take Levothyroxine (Thyroxine) tablet daily on empty stomach, 30 min before breakfast", "Regular TSH blood tests every 3-6 months", "Iodised salt in diet", "Avoid raw cruciferous vegetables in excess (cabbage, cauliflower) with hypothyroidism"],
+      "when_to_seek_care": "Regular endocrinology follow-up. Adjust Levothyroxine dose based on TSH levels.",
+      "sources": [{"title": "Hypothyroidism", "organization": "NIDDK NIH", "url": "https://www.niddk.nih.gov/health-information/endocrine-diseases/hypothyroidism", "year": "2024", "excerpt": "Hypothyroidism, or underactive thyroid disease, is a condition where your thyroid gland doesn't produce enough thyroid hormone."}]
+    },
+    {
+      "id": "hyperthyroidism",
+      "name": "Hyperthyroidism (Overactive Thyroid)",
+      "category": "Endocrine",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A condition where the thyroid gland produces too much thyroid hormone. Causes metabolism to speed up, leading to weight loss, rapid heartbeat, anxiety, and heat intolerance.",
+      "symptoms": ["Unintentional weight loss", "Rapid or irregular heartbeat (palpitations)", "Nervousness and anxiety", "Tremor (fine trembling of hands)", "Increased sweating and heat intolerance", "Bulging eyes (Graves' disease)", "Frequent bowel movements"],
+      "red_flags": ["Thyroid storm — life-threatening: very high fever, rapid heart rate, confusion"],
+      "self_care": ["Take antithyroid medications as prescribed (Carbimazole, Propylthiouracil)", "Beta-blockers for heart rate control", "Avoid iodine-rich foods and supplements", "Adequate rest and stress management"],
+      "when_to_seek_care": "Regular thyroid function tests. Emergency care for thyroid storm.",
+      "sources": [{"title": "Hyperthyroidism", "organization": "NIDDK NIH", "url": "https://www.niddk.nih.gov/health-information/endocrine-diseases/hyperthyroidism", "year": "2024", "excerpt": "Hyperthyroidism happens when your thyroid gland makes more thyroid hormones than your body needs."}]
+    },
+    {
+      "id": "gerd",
+      "name": "GERD / Acid Reflux",
+      "category": "Gastroenterology",
+      "urgency_level": "GENERAL",
+      "summary": "Gastroesophageal reflux disease (GERD) is a chronic condition where stomach acid frequently flows back into the oesophagus, causing heartburn, regurgitation, and discomfort.",
+      "symptoms": ["Heartburn — burning sensation in chest after eating", "Regurgitation of food or sour liquid", "Difficulty swallowing (dysphagia)", "Chronic dry cough", "Hoarseness", "Sensation of lump in throat", "Worsens when lying down or after meals"],
+      "red_flags": ["Difficulty swallowing solid food", "Vomiting blood", "Black tarry stools", "Unexplained weight loss with GERD symptoms"],
+      "self_care": ["Eat smaller, frequent meals", "Avoid spicy, oily, and acidic foods", "Avoid lying down within 2-3 hours after eating", "Elevate head of bed", "Avoid coffee, alcohol, and carbonated drinks", "Antacids (Gelusil, Digene) for immediate relief", "Omeprazole or Pantoprazole 40mg before breakfast for regular GERD"],
+      "when_to_seek_care": "See a gastroenterologist if symptoms are persistent, severe, or accompanied by difficulty swallowing or weight loss. Endoscopy may be needed.",
+      "sources": [{"title": "GERD", "organization": "NIDDK NIH", "url": "https://www.niddk.nih.gov/health-information/digestive-diseases/acid-reflux-ger-gerd-adults", "year": "2024", "excerpt": "GERD is a more serious form of GER in which reflux of stomach contents causes troublesome symptoms."}]
+    },
+    {
+      "id": "diarrhea_gastroenteritis",
+      "name": "Diarrhea & Gastroenteritis",
+      "category": "Gastroenterology",
+      "urgency_level": "GENERAL",
+      "summary": "Gastroenteritis is inflammation of the stomach and intestines, typically caused by bacterial or viral infections. Causes diarrhea, vomiting, cramps, and fever. Dehydration is the main risk.",
+      "symptoms": ["Watery or loose stools", "Nausea and vomiting", "Stomach cramps and pain", "Low-grade fever", "Muscle aches"],
+      "red_flags": ["Signs of severe dehydration: dry mouth, no urination for 8+ hours, sunken eyes, dizziness", "Blood in stool", "High fever above 39°C", "Symptoms lasting more than 5 days"],
+      "self_care": ["Oral Rehydration Solution (ORS) — most important treatment", "BRAT diet: Banana, Rice, Applesauce, Toast", "Coconut water for electrolytes", "Avoid dairy, spicy, and oily foods until recovery", "Zinc supplements for children", "Probiotics (Lactobacillus) to restore gut flora"],
+      "when_to_seek_care": "Seek immediate care for signs of dehydration, blood in stool, or high fever. IV fluids may be needed.",
+      "sources": [{"title": "Gastroenteritis", "organization": "WHO", "url": "https://www.who.int/health-topics/diarrhoeal-disease", "year": "2023", "excerpt": "Diarrhoeal disease is the second leading cause of death in children under five years old."}]
+    },
+    {
+      "id": "jaundice",
+      "name": "Jaundice (Icterus)",
+      "category": "Gastroenterology/Hepatology",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "Yellowing of the skin and whites of the eyes due to elevated bilirubin levels. Can be caused by hepatitis A, B, gallstones, liver disease, or haemolysis. Always requires medical evaluation.",
+      "symptoms": ["Yellow discoloration of skin and eyes", "Dark yellow or tea-coloured urine", "Pale or clay-coloured stools", "Itching of skin", "Fatigue", "Abdominal pain (if gallstones or hepatitis)"],
+      "red_flags": ["Confusion or altered consciousness (hepatic encephalopathy)", "Severe abdominal pain", "Vomiting blood", "Rapid deterioration of liver function"],
+      "self_care": ["Complete bed rest", "High carbohydrate, low fat diet", "Plenty of fluids", "Avoid alcohol completely", "Avoid hepatotoxic medications", "For Hepatitis A — supportive care", "For gallstones — surgery may be needed"],
+      "when_to_seek_care": "All jaundice requires medical evaluation with liver function tests (LFTs), bilirubin, and ultrasound. Do not self-treat.",
+      "sources": [{"title": "Jaundice", "organization": "NIH MedlinePlus", "url": "https://medlineplus.gov/jaundice.html", "year": "2024", "excerpt": "Jaundice is a yellowing of the skin and whites of the eyes caused by too much bilirubin in the blood."}]
+    },
+    {
+      "id": "arthritis",
+      "name": "Arthritis (Joint Pain)",
+      "category": "Musculoskeletal",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "Arthritis refers to inflammation of one or more joints. Osteoarthritis (wear-and-tear) is the most common type in elderly. Rheumatoid arthritis is an autoimmune type causing pain, swelling, and stiffness.",
+      "symptoms": ["Joint pain, swelling, and stiffness", "Reduced range of motion", "Morning stiffness (especially rheumatoid arthritis)", "Redness and warmth over joints", "Fatigue (rheumatoid arthritis)"],
+      "red_flags": ["Sudden severe joint pain with fever (septic arthritis)", "Joint pain after trauma", "Inability to bear weight"],
+      "self_care": ["Low-impact exercise: swimming, walking, yoga", "Weight management (reduces joint load)", "Hot/cold therapy", "Pain relief: Paracetamol, Diclofenac, Ibuprofen", "Physiotherapy", "Omega-3 fatty acids (fish oil)", "Glucosamine supplements for osteoarthritis"],
+      "when_to_seek_care": "Rheumatology consultation for diagnosis and disease-modifying therapy (Methotrexate, Hydroxychloroquine for RA). X-ray and ESR/CRP tests.",
+      "sources": [{"title": "Arthritis", "organization": "CDC", "url": "https://www.cdc.gov/arthritis/index.htm", "year": "2024", "excerpt": "Arthritis is the leading cause of disability in America, affecting 54 million adults."}]
+    },
+    {
+      "id": "stroke",
+      "name": "Stroke (Brain Attack)",
+      "category": "Neurological",
+      "urgency_level": "POTENTIAL_EMERGENCY",
+      "summary": "A medical emergency where blood supply to part of the brain is cut off, causing brain cells to die. FAST recognition is critical: Face drooping, Arm weakness, Speech difficulty, Time to call 108.",
+      "symptoms": ["Sudden numbness or weakness of face, arm, or leg (especially one side)", "Sudden confusion or trouble speaking", "Sudden vision problems in one or both eyes", "Sudden severe headache with no known cause", "Sudden dizziness or loss of balance"],
+      "red_flags": ["ANY of the FAST signs — this is always an EMERGENCY", "Time is brain — every minute delays causes 1.9 million neurons to die"],
+      "self_care": ["CALL 108 / 112 IMMEDIATELY — do not wait", "Do not give food or water (risk of aspiration)", "Keep patient lying down on side if unconscious", "Note the exact time symptoms started — crucial for treatment"],
+      "when_to_seek_care": "IMMEDIATE EMERGENCY — clot-busting medication (tPA) must be given within 4.5 hours of symptom onset.",
+      "sources": [{"title": "Stroke Warning Signs", "organization": "American Stroke Association", "url": "https://www.stroke.org/en/about-stroke/stroke-symptoms", "year": "2024", "excerpt": "Use FAST to remember warning signs: Face drooping, Arm weakness, Speech difficulty, Time to call 9-1-1."}]
+    },
+    {
+      "id": "depression",
+      "name": "Depression",
+      "category": "Mental Health",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A common and serious mental health disorder that negatively affects how you feel, think, and act. Causes persistent sadness, loss of interest, and various physical symptoms. Treatable with therapy and medication.",
+      "symptoms": ["Persistent sad, empty, or hopeless mood", "Loss of interest in activities once enjoyed", "Changes in appetite and weight", "Insomnia or sleeping too much", "Loss of energy and fatigue", "Difficulty concentrating", "Feelings of worthlessness or guilt", "Thoughts of death or suicide"],
+      "red_flags": ["Suicidal thoughts or self-harm — SEEK IMMEDIATE HELP", "Psychotic symptoms (hallucinations, delusions)", "Complete inability to function"],
+      "self_care": ["Professional counselling (CBT, psychotherapy)", "Regular exercise — proven to improve mood", "Regular sleep schedule", "Social connection — talk to trusted friends/family", "Medication as prescribed (SSRIs: Sertraline, Fluoxetine)", "Avoid alcohol and drugs"],
+      "when_to_seek_care": "Consult a psychiatrist or psychologist. Call iCall helpline: 9152987821. For suicidal crisis call iCall or Vandrevala Foundation: 1860-2662-345.",
+      "sources": [{"title": "Depression", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/depression", "year": "2023", "excerpt": "Depression is a leading cause of disability worldwide and is a major contributor to the overall global burden of disease."}]
+    },
+    {
+      "id": "anxiety",
+      "name": "Anxiety Disorder",
+      "category": "Mental Health",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A group of mental health disorders involving excessive fear, worry, and nervousness that interfere with daily activities. Includes GAD, panic disorder, social anxiety, and phobias.",
+      "symptoms": ["Excessive, uncontrollable worry", "Restlessness or feeling on edge", "Muscle tension", "Rapid heartbeat (palpitations)", "Sweating and trembling", "Difficulty concentrating", "Shortness of breath", "Panic attacks"],
+      "red_flags": ["Panic attack with chest pain — rule out heart attack", "Severe anxiety preventing all daily function", "Thoughts of self-harm"],
+      "self_care": ["Deep breathing exercises (4-7-8 breathing)", "Progressive muscle relaxation", "Regular physical exercise", "Limit caffeine and alcohol", "Mindfulness meditation", "Cognitive Behavioural Therapy (CBT)", "Medication if needed (SSRIs, Buspirone as prescribed)"],
+      "when_to_seek_care": "Consult a psychiatrist if anxiety significantly impacts work, relationships, or daily life.",
+      "sources": [{"title": "Anxiety Disorders", "organization": "NIMH", "url": "https://www.nimh.nih.gov/health/topics/anxiety-disorders", "year": "2024", "excerpt": "Anxiety disorders are the most common mental illness in the U.S., affecting 40 million adults."}]
+    },
+    {
+      "id": "chickenpox",
+      "name": "Chickenpox (Varicella)",
+      "category": "Infectious Disease",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A highly contagious viral infection caused by the varicella-zoster virus. Causes an itchy blister-like rash. Most common in children but can be severe in adults, pregnant women, and immunocompromised individuals.",
+      "symptoms": ["Itchy red spots that develop into fluid-filled blisters", "Rash starting on face/trunk, spreading to entire body", "Fever", "Tiredness and loss of appetite", "Headache"],
+      "red_flags": ["Rash near eyes or severe eye redness", "High fever above 39.5°C", "Difficulty breathing or chest pain", "Bacterial superinfection of blisters (warm, painful, pus)"],
+      "self_care": ["Calamine lotion for itching", "Antihistamines (Cetirizine, Chlorpheniramine) for itching", "Cool baths with baking soda", "Trim fingernails to prevent scratching", "Paracetamol for fever (NOT Aspirin in children)", "Antiviral Acyclovir if prescribed"],
+      "when_to_seek_care": "Consult doctor within 24 hours of rash onset for possible Acyclovir treatment. Isolate until all blisters crust over.",
+      "sources": [{"title": "Chickenpox (Varicella)", "organization": "CDC", "url": "https://www.cdc.gov/chickenpox/index.html", "year": "2024", "excerpt": "Chickenpox is a very contagious disease caused by the varicella-zoster virus (VZV)."}]
+    },
+    {
+      "id": "back_pain",
+      "name": "Lower Back Pain",
+      "category": "Musculoskeletal",
+      "urgency_level": "GENERAL",
+      "summary": "One of the most common medical complaints worldwide. Usually caused by muscle strain, poor posture, disc problems, or sedentary lifestyle. Most episodes resolve within 4-6 weeks.",
+      "symptoms": ["Aching or stiffness in lower back", "Sharp pain when bending or lifting", "Pain radiating to buttocks or legs (sciatica)", "Muscle spasms", "Worsens with sitting for long periods"],
+      "red_flags": ["Bowel or bladder incontinence with back pain (cauda equina — emergency)", "Back pain after significant trauma", "Back pain with fever (spinal infection)", "Unexplained weight loss with back pain", "Night pain that doesn't ease with position change"],
+      "self_care": ["Remain active — bed rest worsens chronic back pain", "Hot pack or heating pad for muscle spasms", "Physiotherapy and core strengthening exercises", "Correct posture while sitting and standing", "Diclofenac or Ibuprofen with meals for pain", "Muscle relaxants (Methocarbamol) if prescribed"],
+      "when_to_seek_care": "See doctor for pain lasting more than 6 weeks, radiating leg pain, or any red flags. MRI or X-ray may be needed.",
+      "sources": [{"title": "Low Back Pain", "organization": "NIAMS NIH", "url": "https://www.niams.nih.gov/health-topics/back-pain", "year": "2024", "excerpt": "Back pain is one of the most common reasons people go to the doctor or miss work."}]
+    },
+    {
+      "id": "covid19",
+      "name": "COVID-19",
+      "category": "Respiratory/Infectious Disease",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "An infectious respiratory illness caused by the SARS-CoV-2 coronavirus. Ranges from mild illness to severe pneumonia. Vaccination significantly reduces severe disease.",
+      "symptoms": ["Fever, chills", "Dry cough", "Shortness of breath", "Fatigue", "Loss of taste or smell", "Sore throat", "Body aches and headache", "Nausea or diarrhea"],
+      "red_flags": ["Difficulty breathing or shortness of breath at rest", "Oxygen saturation below 94%", "Persistent chest pain or pressure", "Confusion or inability to stay awake", "Bluish lips"],
+      "self_care": ["Home isolation for mild cases", "Monitor oxygen with pulse oximeter", "Paracetamol for fever", "Hydration and rest", "Prone position (lying on stomach) if breathless", "Monitor oxygen saturation — seek care if below 94%"],
+      "when_to_seek_care": "Seek emergency care for oxygen below 94%, chest pain, or confusion. RTPCR or rapid antigen test for diagnosis.",
+      "sources": [{"title": "COVID-19", "organization": "WHO", "url": "https://www.who.int/emergencies/diseases/novel-coronavirus-2019", "year": "2024", "excerpt": "COVID-19 is an infectious disease caused by the SARS-CoV-2 virus."}]
+    },
+    {
+      "id": "epilepsy_seizure",
+      "name": "Epilepsy / Seizure",
+      "category": "Neurological",
+      "urgency_level": "PROMPT_EVALUATION",
+      "summary": "Epilepsy is a neurological disorder with recurrent seizures caused by abnormal electrical activity in the brain. A single seizure doesn't mean epilepsy. Seizures can vary from brief lapses of attention to severe convulsions.",
+      "symptoms": ["Sudden convulsions with muscle jerking", "Brief blackout or period of confusion", "Staring spell", "Uncontrollable jerking movements of arms and legs", "Loss of consciousness", "Temporary confusion after seizure (postictal state)"],
+      "red_flags": ["Seizure lasting more than 5 minutes (status epilepticus — emergency)", "Multiple seizures without regaining consciousness", "Seizure in water (drowning risk)", "Seizure in pregnant woman", "First-ever seizure in adult"],
+      "self_care": ["Cushion the head during seizure", "Turn person on side (recovery position) to prevent aspiration", "Do NOT put anything in the mouth", "Time the seizure", "Stay with the person until fully conscious", "Take antiepileptic medication as prescribed (Phenytoin, Valproate, Levetiracetam)"],
+      "when_to_seek_care": "Call 108 for first seizure, prolonged seizure (>5 min), or multiple seizures. Regular neurology follow-up for epilepsy management.",
+      "sources": [{"title": "Epilepsy", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/epilepsy", "year": "2023", "excerpt": "Epilepsy is a chronic noncommunicable disease of the brain that affects around 50 million people worldwide."}]
+    },
+    {
+      "id": "conjunctivitis",
+      "name": "Conjunctivitis (Pink Eye)",
+      "category": "Ophthalmology",
+      "urgency_level": "GENERAL",
+      "summary": "Inflammation of the conjunctiva (transparent membrane over the white of eye and inner eyelid). Can be viral (contagious), bacterial, or allergic. Causes red, watery, or sticky eyes.",
+      "symptoms": ["Redness of eyes", "Watery or sticky (yellowish) discharge", "Itching and burning sensation", "Gritty feeling in eyes", "Sensitivity to light", "Swollen eyelids"],
+      "red_flags": ["Severe eye pain or pressure", "Vision changes or blurred vision", "Inability to open eyes due to swelling", "Redness spreading to surrounding skin"],
+      "self_care": ["Wash hands frequently", "Clean discharge with wet cotton", "Antibiotic eye drops if bacterial (Chloramphenicol, Ciprofloxacin eye drops as prescribed)", "Antihistamine eye drops for allergic (Olopatadine)", "Avoid sharing towels or pillows", "Remove contact lenses during treatment"],
+      "when_to_seek_care": "See ophthalmologist for vision changes, severe pain, or no improvement in 3-5 days.",
+      "sources": [{"title": "Conjunctivitis", "organization": "CDC", "url": "https://www.cdc.gov/conjunctivitis/index.html", "year": "2024", "excerpt": "Conjunctivitis (pink eye) is one of the most common and treatable eye conditions."}]
+    },
+    {
+      "id": "skin_allergies",
+      "name": "Skin Allergy / Urticaria (Hives)",
+      "category": "Dermatology/Allergy",
+      "urgency_level": "GENERAL",
+      "summary": "Urticaria (hives) are raised, itchy welts on the skin triggered by allergens, insect bites, medications, foods, or stress. Usually resolves within 24 hours but can recur.",
+      "symptoms": ["Raised, itchy welts on skin (pale pink or red)", "Welts that change shape and move", "Severe itching", "Swelling of face, lips, tongue (angioedema)", "Warmth and redness of skin"],
+      "red_flags": ["Swelling of throat, tongue, or lips (angioedema) — ANAPHYLAXIS RISK", "Difficulty breathing or swallowing", "Dizziness or rapid pulse with hives"],
+      "self_care": ["Antihistamines: Cetirizine 10mg, Loratadine 10mg, or Fexofenadine 120mg once daily", "Cold compress on affected areas", "Calamine lotion for itching", "Avoid identified triggers (foods, medications, fragrances)", "Loose, cotton clothing"],
+      "when_to_seek_care": "Emergency: Call 108 for throat swelling or difficulty breathing (anaphylaxis — needs Adrenaline injection). See doctor if hives persist more than 6 weeks.",
+      "sources": [{"title": "Hives (Urticaria)", "organization": "AAAAI", "url": "https://www.aaaai.org/tools-for-the-public/conditions-library/allergies/hives-(urticaria)", "year": "2024", "excerpt": "Hives are welts that appear on the skin and usually are itchy. About 20% of people will have hives at some point in their lives."}]
+    },
+    {
+      "id": "hepatitis_a",
+      "name": "Hepatitis A",
+      "category": "Gastroenterology/Hepatology",
+      "urgency_level": "CONTACT_HEALTHCARE",
+      "summary": "A highly contagious liver infection caused by Hepatitis A virus, spread through contaminated food and water. Common in India. Usually self-limiting and rarely causes serious harm.",
+      "symptoms": ["Jaundice (yellow skin and eyes)", "Dark urine", "Fatigue and weakness", "Nausea and vomiting", "Abdominal pain", "Loss of appetite", "Low-grade fever"],
+      "red_flags": ["Prolonged jaundice (more than 4 weeks)", "Confusion or altered consciousness (fulminant hepatitis)", "Severe coagulopathy (bleeding tendency)"],
+      "self_care": ["Complete bed rest", "High carbohydrate diet (rice, bread, fruits)", "Avoid alcohol completely", "Avoid fatty and oily foods", "Adequate hydration", "No specific antiviral — supportive care only"],
+      "when_to_seek_care": "Liver function tests (LFTs) and Hepatitis A IgM antibody test. Hospitalize for severe symptoms.",
+      "sources": [{"title": "Hepatitis A", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/hepatitis-a", "year": "2023", "excerpt": "Hepatitis A is a viral liver disease that can cause mild to severe illness."}]
+    },
+    {
+      "id": "food_poisoning",
+      "name": "Food Poisoning",
+      "category": "Gastroenterology",
+      "urgency_level": "GENERAL",
+      "summary": "Illness caused by eating contaminated food with bacteria (Salmonella, E. coli, Staph), viruses, or toxins. Causes nausea, vomiting, diarrhea, and abdominal cramps, usually within hours of eating.",
+      "symptoms": ["Nausea and vomiting", "Diarrhea (watery or loose stools)", "Abdominal cramps and pain", "Fever", "Weakness and fatigue"],
+      "red_flags": ["Dehydration signs: extreme thirst, no urination, dizziness", "Blood in vomit or stool", "High fever above 39°C", "Neurological symptoms: blurred vision, muscle weakness (botulism)"],
+      "self_care": ["ORS (Oral Rehydration Solution) to prevent dehydration", "Avoid solid food for a few hours", "BRAT diet when able to eat", "Ginger tea for nausea", "No antibiotics unless prescribed by doctor"],
+      "when_to_seek_care": "Seek care for dehydration, blood in stool, or no improvement in 48 hours.",
+      "sources": [{"title": "Food Safety", "organization": "WHO", "url": "https://www.who.int/news-room/fact-sheets/detail/food-safety", "year": "2023", "excerpt": "Unsafe food causing more than 200 diseases."}]
+    }
+  ],
+  "medications": [
+    {
+      "id": "paracetamol",
+      "name": "Paracetamol",
+      "generic_name": "Acetaminophen",
+      "brand_names": ["Calpol", "Dolo", "Tylenol", "Pandol", "Crocin", "Metacin"],
+      "drug_class": "Analgesic / Antipyretic",
+      "purpose": "Relieves mild to moderate pain (headache, toothache, muscle ache) and reduces fever. Does not have anti-inflammatory properties.",
+      "mechanism": "Inhibits prostaglandin synthesis in the brain, reducing fever and pain perception.",
+      "standard_precautions": ["Do not exceed 4 grams (4000mg) per day in adults", "Avoid alcohol while taking paracetamol — increases liver damage risk", "Do not take with other paracetamol-containing products", "Use with caution in liver disease"],
+      "dosage": "Adults: 500mg–1000mg every 4-6 hours as needed. Children: 10-15 mg/kg every 4-6 hours.",
+      "side_effects": {
+        "common": ["Nausea (rare at recommended doses)"],
+        "serious": ["Liver damage (hepatotoxicity) with overdose", "Severe skin reactions (Stevens-Johnson syndrome) — rare"]
+      },
+      "interactions": [
+        {"interacting_substance": "Alcohol", "description": "Significantly increases risk of liver damage"},
+        {"interacting_substance": "Warfarin", "description": "May increase anticoagulant effect with regular high-dose use"}
+      ],
+      "questions_for_doctor": ["Can I take paracetamol with my other medications?", "What is the safe dose for my child's weight?"],
+      "sources": [{"title": "Paracetamol", "organization": "NHS", "url": "https://www.nhs.uk/medicines/paracetamol-for-adults/", "year": "2024", "excerpt": "Paracetamol is a common painkiller used to treat aches and pain."}]
+    },
+    {
+      "id": "ibuprofen",
+      "name": "Ibuprofen",
+      "generic_name": "Ibuprofen",
+      "brand_names": ["Brufen", "Advil", "Nurofen", "Combiflam (with Paracetamol)", "Ibugesic"],
+      "drug_class": "NSAID (Non-steroidal anti-inflammatory drug)",
+      "purpose": "Relieves pain, reduces fever, and has anti-inflammatory effects. Used for headache, muscle pain, joint pain, menstrual cramps, and dental pain.",
+      "mechanism": "Inhibits COX-1 and COX-2 enzymes, reducing prostaglandin synthesis and inflammation.",
+      "standard_precautions": ["Take with food or milk to prevent stomach irritation", "Avoid in kidney disease, peptic ulcer, or heart failure", "NOT recommended in dengue (increases bleeding risk)", "Do not use in last trimester of pregnancy"],
+      "dosage": "Adults: 400mg-600mg every 6-8 hours with food. Max 2400mg/day. Children: 5-10 mg/kg every 6-8 hours.",
+      "side_effects": {
+        "common": ["Stomach pain and nausea", "Heartburn", "Headache"],
+        "serious": ["Peptic ulcer and GI bleeding", "Kidney damage with prolonged use", "Increased cardiovascular risk", "Worsening of asthma in sensitive individuals"]
+      },
+      "interactions": [
+        {"interacting_substance": "Aspirin", "description": "Reduces aspirin's cardioprotective effect; increased GI bleeding risk"},
+        {"interacting_substance": "Warfarin", "description": "Increases bleeding risk"},
+        {"interacting_substance": "ACE inhibitors", "description": "Reduces blood pressure-lowering effect and increases kidney damage risk"}
+      ],
+      "questions_for_doctor": ["Is it safe to take Ibuprofen given my stomach issues?", "Can I take Ibuprofen with Paracetamol?"],
+      "sources": [{"title": "Ibuprofen", "organization": "NHS", "url": "https://www.nhs.uk/medicines/ibuprofen-for-adults/", "year": "2024", "excerpt": "Ibuprofen is a common painkiller for pain from various conditions such as headaches and toothache."}]
+    },
+    {
+      "id": "aspirin",
+      "name": "Aspirin",
+      "generic_name": "Acetylsalicylic acid",
+      "brand_names": ["Ecosprin", "Disprin", "Loprin"],
+      "drug_class": "NSAID / Antiplatelet",
+      "purpose": "Low-dose aspirin (75-100mg) prevents heart attacks and strokes by preventing blood clot formation. High dose (325-650mg) for pain and fever.",
+      "mechanism": "Irreversibly inhibits COX-1 and COX-2, reducing thromboxane A2 (clot formation) and prostaglandins.",
+      "standard_precautions": ["Do NOT give to children under 16 (risk of Reye's syndrome)", "Avoid in peptic ulcer, bleeding disorders", "Do NOT use in dengue or any condition with bleeding risk", "Avoid in aspirin-sensitive asthma"],
+      "dosage": "Antiplatelet (cardiac): 75-100mg once daily. Pain/fever: 325-650mg every 4-6 hours.",
+      "side_effects": {
+        "common": ["Stomach irritation and heartburn", "Nausea"],
+        "serious": ["GI bleeding and ulcers", "Increased bleeding risk", "Reye's syndrome in children (rare but fatal)"]
+      },
+      "interactions": [
+        {"interacting_substance": "Warfarin / Blood thinners", "description": "Significantly increases bleeding risk"},
+        {"interacting_substance": "Ibuprofen", "description": "Ibuprofen can block aspirin's antiplatelet effect"},
+        {"interacting_substance": "Alcohol", "description": "Increases GI bleeding risk"}
+      ],
+      "questions_for_doctor": ["Should I take daily aspirin for heart protection?", "Is it safe to stop aspirin before surgery?"],
+      "sources": [{"title": "Aspirin", "organization": "NHS", "url": "https://www.nhs.uk/medicines/aspirin-to-prevent-blood-clots/", "year": "2024", "excerpt": "Aspirin is used to treat pain and fever, and in low doses to prevent heart attacks and strokes."}]
+    },
+    {
+      "id": "metformin",
+      "name": "Metformin",
+      "generic_name": "Metformin",
+      "brand_names": ["Glucophage", "Glycomet", "Obimet", "Diamet"],
+      "drug_class": "Biguanide / Antidiabetic",
+      "purpose": "First-line medication for Type 2 diabetes. Lowers blood sugar by reducing glucose production in the liver and improving insulin sensitivity.",
+      "mechanism": "Activates AMPK, reducing hepatic gluconeogenesis and increasing peripheral glucose uptake.",
+      "standard_precautions": ["Take with meals to reduce GI side effects", "Avoid in kidney disease (eGFR < 30)", "Stop before contrast dye procedures (risk of lactic acidosis)", "Monitor kidney function regularly"],
+      "dosage": "Starting: 500mg twice daily with meals. Maintenance: 1000-2000mg per day.",
+      "side_effects": {
+        "common": ["Nausea and vomiting", "Diarrhea and stomach pain", "Metallic taste in mouth", "Loss of appetite"],
+        "serious": ["Lactic acidosis (rare but serious — seek emergency care)", "Vitamin B12 deficiency with long-term use"]
+      },
+      "interactions": [
+        {"interacting_substance": "Alcohol", "description": "Increases risk of lactic acidosis"},
+        {"interacting_substance": "Contrast dye (iodinated)", "description": "Temporary discontinuation required before procedures"}
+      ],
+      "questions_for_doctor": ["What should my target blood sugar be on Metformin?", "Can I drink alcohol while taking Metformin?"],
+      "sources": [{"title": "Metformin", "organization": "NHS", "url": "https://www.nhs.uk/medicines/metformin/", "year": "2024", "excerpt": "Metformin is used to treat type 2 diabetes and sometimes polycystic ovary syndrome (PCOS)."}]
+    },
+    {
+      "id": "amoxicillin",
+      "name": "Amoxicillin",
+      "generic_name": "Amoxicillin",
+      "brand_names": ["Amoxil", "Novamox", "Trimox", "Mox"],
+      "drug_class": "Penicillin-type Antibiotic",
+      "purpose": "Broad-spectrum antibiotic used to treat bacterial infections: chest, ear, throat, urinary tract, and skin infections. Does NOT work on viral infections.",
+      "mechanism": "Inhibits bacterial cell wall synthesis by binding to penicillin-binding proteins.",
+      "standard_precautions": ["Complete the full course even if feeling better", "Tell doctor about penicillin allergy", "Not effective against viral infections like cold, flu, or COVID", "Take with or without food"],
+      "dosage": "Adults: 250-500mg every 8 hours. Children: 25-50 mg/kg/day in divided doses.",
+      "side_effects": {
+        "common": ["Nausea and diarrhea", "Skin rash (discontinue if rash appears)"],
+        "serious": ["Allergic reaction / anaphylaxis (rash, swelling, difficulty breathing — stop and seek emergency care)", "Clostridioides difficile diarrhea"]
+      },
+      "interactions": [
+        {"interacting_substance": "Warfarin", "description": "May increase anticoagulant effect"},
+        {"interacting_substance": "Methotrexate", "description": "May increase methotrexate toxicity"}
+      ],
+      "questions_for_doctor": ["I think I'm allergic to penicillin — is it safe to take Amoxicillin?", "How long should I take the antibiotic course?"],
+      "sources": [{"title": "Amoxicillin", "organization": "NHS", "url": "https://www.nhs.uk/medicines/amoxicillin/", "year": "2024", "excerpt": "Amoxicillin is a penicillin-type antibiotic used to treat bacterial infections."}]
+    },
+    {
+      "id": "azithromycin",
+      "name": "Azithromycin",
+      "generic_name": "Azithromycin",
+      "brand_names": ["Zithromax", "Azee", "Azicip", "Zithrocin"],
+      "drug_class": "Macrolide Antibiotic",
+      "purpose": "Antibiotic for respiratory tract infections (pneumonia, bronchitis, sinusitis), STIs (chlamydia), typhoid, and skin infections. Often used in penicillin-allergic patients.",
+      "mechanism": "Inhibits bacterial protein synthesis by binding to the 50S ribosomal subunit.",
+      "standard_precautions": ["Complete full 3-5 day course as prescribed", "Take on empty stomach or 2 hours after meals for better absorption", "Avoid antacids with Azithromycin", "Caution in liver disease"],
+      "dosage": "Adults: 500mg on Day 1, then 250mg once daily for Days 2-5. Or 500mg once daily for 3 days.",
+      "side_effects": {
+        "common": ["Nausea", "Diarrhea", "Abdominal pain"],
+        "serious": ["QT interval prolongation (heart rhythm problem)", "Hepatotoxicity (rare)", "Allergic reaction"]
+      },
+      "interactions": [
+        {"interacting_substance": "Antacids (aluminium/magnesium)", "description": "Reduce azithromycin absorption — take 2 hours apart"},
+        {"interacting_substance": "Warfarin", "description": "May increase anticoagulant effect"},
+        {"interacting_substance": "Amiodarone", "description": "Increased risk of QT prolongation"}
+      ],
+      "questions_for_doctor": ["Can I take Azithromycin for a sore throat?", "Will this antibiotic interact with my heart medications?"],
+      "sources": [{"title": "Azithromycin", "organization": "NHS", "url": "https://www.nhs.uk/medicines/azithromycin/", "year": "2024", "excerpt": "Azithromycin is an antibiotic that is used to treat bacterial infections."}]
+    },
+    {
+      "id": "omeprazole",
+      "name": "Omeprazole",
+      "generic_name": "Omeprazole",
+      "brand_names": ["Prilosec", "Omez", "Omesec", "Ocid", "Omipen"],
+      "drug_class": "Proton Pump Inhibitor (PPI)",
+      "purpose": "Reduces stomach acid production. Used for GERD, peptic ulcers, gastritis, and to protect stomach when taking NSAIDs like Ibuprofen or Aspirin.",
+      "mechanism": "Irreversibly inhibits H+/K+ ATPase (proton pump) in gastric parietal cells, reducing acid secretion.",
+      "standard_precautions": ["Take 30-60 minutes before first meal for maximum effect", "Long-term use may cause Vitamin B12, magnesium, and calcium deficiency", "May mask symptoms of gastric cancer", "Not recommended to take more than 14 days without doctor supervision"],
+      "dosage": "Adults: 20-40mg once daily before breakfast. For peptic ulcer: 40mg daily.",
+      "side_effects": {
+        "common": ["Headache", "Diarrhea or constipation", "Nausea", "Stomach pain"],
+        "serious": ["Hypomagnesaemia (low magnesium) with long-term use", "Increased risk of Clostridioides difficile infection", "Fracture risk with very long-term use"]
+      },
+      "interactions": [
+        {"interacting_substance": "Clopidogrel", "description": "Omeprazole reduces clopidogrel's antiplatelet effect — use Pantoprazole instead"},
+        {"interacting_substance": "Methotrexate", "description": "May increase methotrexate toxicity"}
+      ],
+      "questions_for_doctor": ["How long should I take Omeprazole?", "Can I take it with my other tablets?"],
+      "sources": [{"title": "Omeprazole", "organization": "NHS", "url": "https://www.nhs.uk/medicines/omeprazole/", "year": "2024", "excerpt": "Omeprazole reduces the amount of acid your stomach makes."}]
+    },
+    {
+      "id": "pantoprazole",
+      "name": "Pantoprazole",
+      "generic_name": "Pantoprazole",
+      "brand_names": ["Protonix", "Pan", "Pantocid", "Pantop", "Panza"],
+      "drug_class": "Proton Pump Inhibitor (PPI)",
+      "purpose": "Reduces stomach acid. Used for GERD, peptic ulcers, erosive oesophagitis, and Zollinger-Ellison syndrome. Preferred over Omeprazole in patients on Clopidogrel.",
+      "mechanism": "Inhibits the H+/K+ ATPase enzyme in the gastric parietal cells.",
+      "standard_precautions": ["Take before meals", "Do not chew or crush delayed-release tablets", "Inform doctor about long-term use"],
+      "dosage": "Adults: 40mg once daily before breakfast.",
+      "side_effects": {
+        "common": ["Headache", "Diarrhea", "Nausea"],
+        "serious": ["Low magnesium with prolonged use", "Bone fracture risk with long-term use"]
+      },
+      "interactions": [
+        {"interacting_substance": "HIV medications (Atazanavir)", "description": "Reduces absorption of atazanavir"},
+        {"interacting_substance": "Methotrexate", "description": "May increase toxicity"}
+      ],
+      "questions_for_doctor": ["Should I take Pantoprazole or Omeprazole with Clopidogrel?"],
+      "sources": [{"title": "Pantoprazole", "organization": "NIH", "url": "https://medlineplus.gov/druginfo/meds/a601246.html", "year": "2024", "excerpt": "Pantoprazole is used to treat certain stomach and esophagus problems."}]
+    },
+    {
+      "id": "amlodipine",
+      "name": "Amlodipine",
+      "generic_name": "Amlodipine",
+      "brand_names": ["Norvasc", "Amlong", "Amlip", "Stamlo", "Amlovask"],
+      "drug_class": "Calcium Channel Blocker / Antihypertensive",
+      "purpose": "Treats high blood pressure (hypertension) and angina (chest pain). Relaxes blood vessels so the heart doesn't have to work as hard.",
+      "mechanism": "Blocks L-type calcium channels in vascular smooth muscle and cardiac muscle, causing vasodilation.",
+      "standard_precautions": ["Take at the same time each day", "Do not stop suddenly without doctor's advice", "Can cause ankle swelling (pedal oedema)", "Avoid grapefruit juice"],
+      "dosage": "Adults: 5mg once daily. May increase to 10mg once daily if needed.",
+      "side_effects": {
+        "common": ["Ankle swelling (pedal oedema)", "Flushing", "Headache", "Dizziness", "Palpitations"],
+        "serious": ["Excessive BP drop (hypotension)", "Reflex tachycardia"]
+      },
+      "interactions": [
+        {"interacting_substance": "Simvastatin", "description": "Amlodipine increases simvastatin blood levels — max simvastatin 20mg with amlodipine"},
+        {"interacting_substance": "Grapefruit juice", "description": "Increases amlodipine levels — avoid"}
+      ],
+      "questions_for_doctor": ["Is ankle swelling from Amlodipine dangerous?", "Can I switch from Amlodipine to another BP medication?"],
+      "sources": [{"title": "Amlodipine", "organization": "NHS", "url": "https://www.nhs.uk/medicines/amlodipine/", "year": "2024", "excerpt": "Amlodipine is used to treat high blood pressure and angina."}]
+    },
+    {
+      "id": "atorvastatin",
+      "name": "Atorvastatin",
+      "generic_name": "Atorvastatin",
+      "brand_names": ["Lipitor", "Atorva", "Tonact", "Storvas", "Atorlip"],
+      "drug_class": "Statin / Cholesterol-lowering",
+      "purpose": "Lowers LDL ('bad') cholesterol and triglycerides, raises HDL ('good') cholesterol. Reduces risk of heart attack, stroke, and cardiovascular disease.",
+      "mechanism": "Inhibits HMG-CoA reductase, the rate-limiting enzyme in cholesterol biosynthesis in the liver.",
+      "standard_precautions": ["Take at any time of day, but consistently at the same time", "Report muscle pain immediately — can indicate myopathy/rhabdomyolysis", "Regular liver function tests and CK levels monitoring", "Avoid alcohol excess"],
+      "dosage": "Adults: 10-80mg once daily. Starting dose usually 10-20mg.",
+      "side_effects": {
+        "common": ["Muscle pain and weakness (myalgia)", "Diarrhea", "Nausea", "Headache"],
+        "serious": ["Rhabdomyolysis (severe muscle breakdown) — rare but serious", "Liver enzyme elevation", "New-onset diabetes (slightly increased risk)"]
+      },
+      "interactions": [
+        {"interacting_substance": "Clarithromycin / Erythromycin", "description": "Significantly increases statin levels — risk of myopathy"},
+        {"interacting_substance": "Amlodipine", "description": "Max Atorvastatin dose 40mg (not 80mg) with Amlodipine"},
+        {"interacting_substance": "Grapefruit juice", "description": "Increases atorvastatin levels — avoid large amounts"}
+      ],
+      "questions_for_doctor": ["I have muscle aches — should I stop Atorvastatin?", "What cholesterol levels should I aim for?"],
+      "sources": [{"title": "Atorvastatin", "organization": "NHS", "url": "https://www.nhs.uk/medicines/atorvastatin/", "year": "2024", "excerpt": "Atorvastatin belongs to a group of medicines called statins. It's used to lower cholesterol."}]
+    },
+    {
+      "id": "cetirizine",
+      "name": "Cetirizine",
+      "generic_name": "Cetirizine",
+      "brand_names": ["Zyrtec", "Cetriz", "Alerid", "Okacet", "Cetzine"],
+      "drug_class": "Second-generation Antihistamine",
+      "purpose": "Relieves allergy symptoms including runny nose, sneezing, watery eyes, itching, and skin rashes (hives/urticaria). Used for hay fever, dust allergy, pet allergy, and food allergy symptoms.",
+      "mechanism": "Blocks peripheral H1 histamine receptors, reducing allergic response.",
+      "standard_precautions": ["May cause mild drowsiness — use caution when driving", "Avoid alcohol", "Reduce dose in kidney disease", "Safe for use from age 2 years"],
+      "dosage": "Adults and children >6 years: 10mg once daily. Children 2-6 years: 5mg daily.",
+      "side_effects": {
+        "common": ["Mild drowsiness or sedation", "Dry mouth", "Headache", "Stomach upset"],
+        "serious": ["Severe allergic reaction (rare)"]
+      },
+      "interactions": [
+        {"interacting_substance": "Alcohol", "description": "Increases sedation"},
+        {"interacting_substance": "CNS depressants", "description": "Additive sedative effect"}
+      ],
+      "questions_for_doctor": ["Can I take Cetirizine every day for chronic allergies?", "Is it safe during pregnancy?"],
+      "sources": [{"title": "Cetirizine", "organization": "NHS", "url": "https://www.nhs.uk/medicines/cetirizine/", "year": "2024", "excerpt": "Cetirizine is an antihistamine medicine that relieves the symptoms of allergies."}]
+    },
+    {
+      "id": "metoprolol",
+      "name": "Metoprolol",
+      "generic_name": "Metoprolol",
+      "brand_names": ["Lopressor", "Toprol-XL", "Met-XL", "Metolar", "Betaloc"],
+      "drug_class": "Beta-blocker / Antihypertensive / Antiarrhythmic",
+      "purpose": "Treats high blood pressure, heart failure, angina, and arrhythmias. Reduces heart rate and workload on the heart.",
+      "mechanism": "Selectively blocks beta-1 adrenergic receptors in the heart, slowing heart rate and reducing cardiac output.",
+      "standard_precautions": ["Never stop suddenly — taper dose under doctor supervision (can cause rebound angina/heart attack)", "Monitor heart rate and blood pressure", "Use with caution in asthma", "Take consistently at the same time each day"],
+      "dosage": "Hypertension: 25-100mg once or twice daily. Adjust based on BP and heart rate response.",
+      "side_effects": {
+        "common": ["Bradycardia (slow heart rate)", "Fatigue and dizziness", "Cold hands and feet", "Diarrhea"],
+        "serious": ["Heart block", "Severe bradycardia", "Bronchospasm in asthma patients"]
+      },
+      "interactions": [
+        {"interacting_substance": "Verapamil / Diltiazem", "description": "Risk of complete heart block — avoid combination"},
+        {"interacting_substance": "Insulin / Antidiabetics", "description": "Can mask hypoglycemia symptoms"}
+      ],
+      "questions_for_doctor": ["Can I stop Metoprolol before my surgery?", "My heart rate is 50 — is that too low on Metoprolol?"],
+      "sources": [{"title": "Metoprolol", "organization": "NIH MedlinePlus", "url": "https://medlineplus.gov/druginfo/meds/a682864.html", "year": "2024", "excerpt": "Metoprolol is used to treat angina and hypertension."}]
+    },
+    {
+      "id": "losartan",
+      "name": "Losartan",
+      "generic_name": "Losartan Potassium",
+      "brand_names": ["Cozaar", "Losacar", "Losar", "Repace", "Covance"],
+      "drug_class": "ARB (Angiotensin Receptor Blocker) / Antihypertensive",
+      "purpose": "Treats high blood pressure and protects kidneys in diabetic nephropathy. Also used in heart failure.",
+      "mechanism": "Blocks angiotensin II receptor (AT1), preventing vasoconstriction and aldosterone release.",
+      "standard_precautions": ["Avoid in pregnancy (can harm fetus)", "Monitor potassium and kidney function regularly", "Avoid potassium supplements or salt substitutes", "Do not use with ACE inhibitors or aliskiren in most cases"],
+      "dosage": "Adults: 25-50mg once daily. Can increase to 100mg if needed.",
+      "side_effects": {
+        "common": ["Dizziness", "Fatigue", "Elevated potassium (hyperkalemia)"],
+        "serious": ["Angioedema (swelling of face/throat — rare)", "Severe hyperkalemia", "Acute kidney injury"]
+      },
+      "interactions": [
+        {"interacting_substance": "NSAIDs (Ibuprofen, Diclofenac)", "description": "Reduces antihypertensive effect and increases kidney damage risk"},
+        {"interacting_substance": "Potassium-sparing diuretics", "description": "Risk of dangerous hyperkalemia"}
+      ],
+      "questions_for_doctor": ["Can I take Losartan during pregnancy?", "Should I avoid bananas (potassium-rich foods) on Losartan?"],
+      "sources": [{"title": "Losartan", "organization": "NHS", "url": "https://www.nhs.uk/medicines/losartan/", "year": "2024", "excerpt": "Losartan is used to treat high blood pressure and to protect the kidneys in some people with diabetes."}]
+    },
+    {
+      "id": "levothyroxine",
+      "name": "Levothyroxine",
+      "generic_name": "Levothyroxine Sodium",
+      "brand_names": ["Synthroid", "Eltroxin", "Thyronorm", "Thyrofit"],
+      "drug_class": "Thyroid Hormone Replacement",
+      "purpose": "Replaces or supplements the thyroid hormone naturally produced by the thyroid gland. Used for hypothyroidism (underactive thyroid) and thyroid cancer.",
+      "mechanism": "Synthetic T4 (thyroxine) that is converted to active T3 in the body, regulating metabolism, growth, and development.",
+      "standard_precautions": ["Take on empty stomach, 30-60 minutes before breakfast — critical for absorption", "Take at a consistent time daily", "Avoid calcium, iron, antacids within 4 hours of taking", "Regular TSH blood tests to adjust dose"],
+      "dosage": "Starting dose: 25-50 mcg daily. Adjusted based on TSH levels. Usual maintenance: 75-200 mcg daily.",
+      "side_effects": {
+        "common": ["Signs of too much thyroid hormone: palpitations, anxiety, weight loss, insomnia, heat intolerance (indicates dose too high)"],
+        "serious": ["Cardiac arrhythmias", "Angina in patients with heart disease (start at low dose)"]
+      },
+      "interactions": [
+        {"interacting_substance": "Calcium supplements / antacids", "description": "Reduce absorption — take 4 hours apart"},
+        {"interacting_substance": "Iron supplements", "description": "Reduce absorption — take 4 hours apart"},
+        {"interacting_substance": "Warfarin", "description": "Levothyroxine increases anticoagulant effect"}
+      ],
+      "questions_for_doctor": ["What time should I take my Thyronorm tablet?", "Can I take it with my other morning tablets?"],
+      "sources": [{"title": "Levothyroxine", "organization": "NHS", "url": "https://www.nhs.uk/medicines/levothyroxine/", "year": "2024", "excerpt": "Levothyroxine is used to treat an underactive thyroid gland (hypothyroidism)."}]
+    },
+    {
+      "id": "salbutamol",
+      "name": "Salbutamol (Albuterol)",
+      "generic_name": "Salbutamol Sulphate",
+      "brand_names": ["Ventolin", "Asthalin", "Aerolin", "Salmet", "Ventialin"],
+      "drug_class": "Short-acting Beta-2 Agonist (SABA) / Bronchodilator",
+      "purpose": "Relieves acute asthma attacks and bronchospasm by relaxing airway muscles. Also used in COPD. Acts within 5 minutes and lasts 4-6 hours.",
+      "mechanism": "Stimulates beta-2 adrenergic receptors in airway smooth muscle, causing relaxation and bronchodilation.",
+      "standard_precautions": ["Shake inhaler before use", "Use spacer device for better delivery", "Maximum 4 puffs in acute attack — seek emergency care if no relief after 2 doses", "Regular use may indicate poor asthma control — see doctor"],
+      "dosage": "Inhaler: 100-200 mcg (1-2 puffs) as needed, max 4 times daily. Nebuliser: 2.5mg in acute attack.",
+      "side_effects": {
+        "common": ["Tremor (shakiness)", "Palpitations and increased heart rate", "Headache", "Nervousness"],
+        "serious": ["Severe tachycardia", "Hypokalaemia (low potassium) with high doses"]
+      },
+      "interactions": [
+        {"interacting_substance": "Beta-blockers (Atenolol, Metoprolol)", "description": "Block bronchodilator effect of salbutamol — avoid combination in asthma"},
+        {"interacting_substance": "Diuretics", "description": "Additive potassium-lowering effect"}
+      ],
+      "questions_for_doctor": ["How many puffs can I use in an asthma attack?", "Why am I using my reliever inhaler every day — is that normal?"],
+      "sources": [{"title": "Salbutamol", "organization": "NHS", "url": "https://www.nhs.uk/medicines/salbutamol-inhaler/", "year": "2024", "excerpt": "Salbutamol is used to relieve symptoms of asthma and chronic obstructive pulmonary disease (COPD)."}]
+    },
+    {
+      "id": "ciprofloxacin",
+      "name": "Ciprofloxacin",
+      "generic_name": "Ciprofloxacin",
+      "brand_names": ["Cipro", "Ciplox", "Cifran", "Neofloxin"],
+      "drug_class": "Fluoroquinolone Antibiotic",
+      "purpose": "Broad-spectrum antibiotic for UTIs, respiratory infections, typhoid, anthrax, and certain bacterial diarrheas. Requires prescription.",
+      "mechanism": "Inhibits bacterial DNA gyrase and topoisomerase IV, preventing DNA replication.",
+      "standard_precautions": ["Avoid in children under 18 (cartilage damage risk)", "Take 2 hours before or 6 hours after antacids, iron, calcium", "Risk of tendon rupture — avoid vigorous exercise", "Avoid in pregnancy and breastfeeding", "Complete full course"],
+      "dosage": "UTI: 250-500mg twice daily for 3-7 days. Typhoid: 500mg twice daily for 10-14 days.",
+      "side_effects": {
+        "common": ["Nausea and diarrhea", "Dizziness", "Headache"],
+        "serious": ["Tendon rupture (Achilles tendon — stop if tendon pain)", "QT prolongation", "Clostridioides difficile diarrhea", "Peripheral neuropathy"]
+      },
+      "interactions": [
+        {"interacting_substance": "Antacids, calcium, iron, zinc", "description": "Significantly reduce ciprofloxacin absorption"},
+        {"interacting_substance": "Warfarin", "description": "Increases anticoagulant effect — monitor INR closely"},
+        {"interacting_substance": "Theophylline", "description": "Increases theophylline toxicity risk"}
+      ],
+      "questions_for_doctor": ["Can I take Ciprofloxacin for a UTI?", "I have tendon pain while on Ciprofloxacin — should I stop?"],
+      "sources": [{"title": "Ciprofloxacin", "organization": "NHS", "url": "https://www.nhs.uk/medicines/ciprofloxacin/", "year": "2024", "excerpt": "Ciprofloxacin is an antibiotic. It's used to treat bacterial infections."}]
+    },
+    {
+      "id": "prednisolone",
+      "name": "Prednisolone",
+      "generic_name": "Prednisolone",
+      "brand_names": ["Omnacortil", "Wysolone", "Predone", "Deltacortril"],
+      "drug_class": "Corticosteroid",
+      "purpose": "Powerful anti-inflammatory and immunosuppressive medication. Used for asthma, allergic reactions, autoimmune diseases, inflammatory bowel disease, and severe infections.",
+      "mechanism": "Binds to glucocorticoid receptors, suppressing inflammatory gene expression and immune response.",
+      "standard_precautions": ["Never stop suddenly after more than 3 weeks of use — taper dose gradually", "Take with food in the morning", "Monitor blood sugar (can cause steroid-induced diabetes)", "Monitor blood pressure", "Long-term use requires calcium and Vitamin D supplementation"],
+      "dosage": "Varies widely: 5-60mg daily depending on condition. Taper under doctor guidance.",
+      "side_effects": {
+        "common": ["Increased appetite and weight gain", "Mood changes (including euphoria or depression)", "Insomnia", "Elevated blood sugar", "Fluid retention"],
+        "serious": ["Adrenal suppression with abrupt discontinuation", "Osteoporosis", "Increased susceptibility to infections", "Peptic ulcer (take with food or antacid)", "Cushing's syndrome with long-term use"]
+      },
+      "interactions": [
+        {"interacting_substance": "NSAIDs (Ibuprofen, Aspirin)", "description": "Increased risk of GI ulcers and bleeding"},
+        {"interacting_substance": "Antidiabetic drugs", "description": "Prednisolone raises blood sugar — may need dose adjustment"}
+      ],
+      "questions_for_doctor": ["Is it safe to stop Prednisolone suddenly?", "How long will I need to take it?"],
+      "sources": [{"title": "Prednisolone", "organization": "NHS", "url": "https://www.nhs.uk/medicines/prednisolone/", "year": "2024", "excerpt": "Prednisolone is a steroid medicine that is used to reduce inflammation."}]
+    },
+    {
+      "id": "diclofenac",
+      "name": "Diclofenac",
+      "generic_name": "Diclofenac Sodium",
+      "brand_names": ["Voltaren", "Voveran", "Diclomol", "Dynapar", "Reactin"],
+      "drug_class": "NSAID (Non-steroidal anti-inflammatory drug)",
+      "purpose": "Treats moderate to severe pain, inflammation, and stiffness from arthritis, back pain, muscle pain, kidney stones, menstrual pain, and post-operative pain.",
+      "mechanism": "Inhibits COX-1 and COX-2 enzymes, reducing prostaglandin synthesis and inflammation.",
+      "standard_precautions": ["Always take with food or milk", "Do not use in peptic ulcer, kidney disease, or heart failure", "Avoid with other NSAIDs", "NOT for use in dengue fever", "Avoid in last trimester of pregnancy"],
+      "dosage": "Adults: 50mg 2-3 times daily with food. Max 150mg/day. Injection: 75mg IM for acute pain.",
+      "side_effects": {
+        "common": ["Stomach pain and nausea", "Indigestion and heartburn", "Headache", "Dizziness"],
+        "serious": ["GI ulcer and bleeding", "Kidney damage", "Increased cardiovascular risk with long-term use", "Liver enzyme elevation"]
+      },
+      "interactions": [
+        {"interacting_substance": "Warfarin", "description": "Increases bleeding risk"},
+        {"interacting_substance": "Lithium", "description": "Increases lithium toxicity"},
+        {"interacting_substance": "ACE inhibitors/ARBs", "description": "Reduces antihypertensive effect, increases kidney damage risk"}
+      ],
+      "questions_for_doctor": ["Is Diclofenac safe for my stomach?", "Should I take Omeprazole with Diclofenac?"],
+      "sources": [{"title": "Diclofenac", "organization": "NHS", "url": "https://www.nhs.uk/medicines/diclofenac/", "year": "2024", "excerpt": "Diclofenac is a non-steroidal anti-inflammatory drug (NSAID) used for pain and inflammation."}]
+    },
+    {
+      "id": "ondansetron",
+      "name": "Ondansetron",
+      "generic_name": "Ondansetron",
+      "brand_names": ["Zofran", "Ondem", "Emeset", "Vomifren"],
+      "drug_class": "5-HT3 Receptor Antagonist / Antiemetic",
+      "purpose": "Prevents and treats nausea and vomiting caused by chemotherapy, radiotherapy, surgery, or gastroenteritis. Does not work for motion sickness.",
+      "mechanism": "Blocks serotonin (5-HT3) receptors in the gastrointestinal tract and brain, reducing nausea signals.",
+      "standard_precautions": ["Can be taken with or without food", "Monitor ECG in patients with QT prolongation risk", "Avoid in phenylketonuria (some formulations contain phenylalanine)", "Can cause constipation"],
+      "dosage": "Adults: 4-8mg every 8-12 hours. Children: 0.1 mg/kg per dose.",
+      "side_effects": {
+        "common": ["Constipation", "Headache", "Dizziness", "Warm sensation or flushing"],
+        "serious": ["QT interval prolongation (heart rhythm abnormality)", "Serotonin syndrome (if combined with other serotonergic drugs)"]
+      },
+      "interactions": [
+        {"interacting_substance": "Serotonergic drugs (SSRIs)", "description": "Risk of serotonin syndrome"},
+        {"interacting_substance": "Tramadol", "description": "Reduces analgesic effect of tramadol"}
+      ],
+      "questions_for_doctor": ["Can I take Ondansetron for morning sickness in pregnancy?", "Is Ondansetron safe for my child?"],
+      "sources": [{"title": "Ondansetron", "organization": "NHS", "url": "https://www.nhs.uk/medicines/ondansetron/", "year": "2024", "excerpt": "Ondansetron is used to stop you feeling or being sick."}]
+    },
+    {
+      "id": "domperidone",
+      "name": "Domperidone",
+      "generic_name": "Domperidone",
+      "brand_names": ["Motilium", "Domerid", "Domstal", "Vomidon"],
+      "drug_class": "Dopamine Antagonist / Prokinetic / Antiemetic",
+      "purpose": "Relieves nausea, vomiting, bloating, and stomach fullness. Speeds up stomach emptying. Used for GERD and gastroparesis.",
+      "mechanism": "Blocks dopamine D2 receptors in the upper GI tract and chemoreceptor trigger zone, increasing gut motility and reducing nausea.",
+      "standard_precautions": ["Take 15-30 minutes before meals", "Do not exceed recommended dose — risk of cardiac arrhythmia", "Avoid in patients with heart conditions or on QT-prolonging medications", "Short-term use preferred"],
+      "dosage": "Adults: 10mg up to 3 times daily, 15-30 min before meals. Max 30mg/day.",
+      "side_effects": {
+        "common": ["Dry mouth", "Headache", "Diarrhea"],
+        "serious": ["QT prolongation and serious cardiac arrhythmias (especially at high doses)", "Prolactin elevation (galactorrhoea, gynaecomastia)"]
+      },
+      "interactions": [
+        {"interacting_substance": "Ketoconazole / Clarithromycin", "description": "Significantly increase domperidone levels — risk of cardiac arrhythmia"},
+        {"interacting_substance": "Other QT-prolonging drugs", "description": "Additive risk of arrhythmia"}
+      ],
+      "questions_for_doctor": ["Can I take Domperidone if I have a heart condition?", "How long can I take it?"],
+      "sources": [{"title": "Domperidone", "organization": "NHS", "url": "https://www.nhs.uk/medicines/domperidone/", "year": "2024", "excerpt": "Domperidone is used to treat feeling sick and being sick."}]
+    }
+  ]
+}
