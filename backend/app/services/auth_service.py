@@ -10,9 +10,34 @@ import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
-DB_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "medagent_users.db"))
-AVATAR_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", "avatars"))
-SECRET_FILE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data", ".auth_secret"))
+import tempfile
+
+_DEFAULT_DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
+
+
+def _resolve_data_dir() -> str:
+    # Use persistent local data dir when writable and not in read-only serverless
+    is_serverless = bool(os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME"))
+    if not is_serverless:
+        try:
+            os.makedirs(_DEFAULT_DATA_DIR, exist_ok=True)
+            test_probe = os.path.join(_DEFAULT_DATA_DIR, ".write_test")
+            with open(test_probe, "wb") as f:
+                f.write(b"1")
+            os.remove(test_probe)
+            return _DEFAULT_DATA_DIR
+        except Exception:
+            pass
+    tmp_dir = os.path.join(tempfile.gettempdir(), "infiheal_data")
+    os.makedirs(tmp_dir, exist_ok=True)
+    return tmp_dir
+
+
+DATA_DIR = _resolve_data_dir()
+IS_EPHEMERAL_STORAGE = DATA_DIR != _DEFAULT_DATA_DIR
+DB_PATH = os.path.join(DATA_DIR, "medagent_users.db")
+AVATAR_DIR = os.path.join(DATA_DIR, "avatars")
+SECRET_FILE = os.path.join(DATA_DIR, ".auth_secret")
 
 EMAIL_REGEX = re.compile(r"^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$")
 
@@ -21,16 +46,19 @@ def _load_or_create_secret() -> bytes:
     env_secret = os.getenv("AUTH_SECRET_KEY")
     if env_secret and len(env_secret) >= 16:
         return env_secret.encode("utf-8")
-    os.makedirs(os.path.dirname(SECRET_FILE), exist_ok=True)
-    if os.path.exists(SECRET_FILE):
-        with open(SECRET_FILE, "rb") as f:
-            data = f.read().strip()
-            if len(data) >= 32:
-                return data
-    new_secret = secrets.token_hex(32).encode("utf-8")
-    with open(SECRET_FILE, "wb") as f:
-        f.write(new_secret)
-    return new_secret
+    try:
+        os.makedirs(os.path.dirname(SECRET_FILE), exist_ok=True)
+        if os.path.exists(SECRET_FILE):
+            with open(SECRET_FILE, "rb") as f:
+                data = f.read().strip()
+                if len(data) >= 32:
+                    return data
+        new_secret = secrets.token_hex(32).encode("utf-8")
+        with open(SECRET_FILE, "wb") as f:
+            f.write(new_secret)
+        return new_secret
+    except Exception:
+        return secrets.token_hex(32).encode("utf-8")
 
 
 AUTH_SECRET = _load_or_create_secret()
@@ -87,6 +115,7 @@ class AuthService:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
         os.makedirs(AVATAR_DIR, exist_ok=True)
         self._login_attempts: Dict[str, List[float]] = {}
+        self.is_ephemeral = IS_EPHEMERAL_STORAGE
         self._init_db()
 
     def _get_conn(self) -> sqlite3.Connection:

@@ -2,10 +2,10 @@ import os, sys
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 from dotenv import load_dotenv
 load_dotenv()
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from .core.config import settings
 from .api import chat, voice, rag, triage, reports, medications, summary, analytics, patient, locations, auth
 
@@ -60,18 +60,32 @@ app.include_router(analytics.router, prefix="/api/analytics", tags=["Admin Analy
 app.include_router(patient.router, prefix="/api/patient", tags=["Patient Profile"])
 app.include_router(auth.router, prefix="/api/auth", tags=["Authentication & User Profile"])
 
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    # Ensure backend NEVER returns plain-text/HTML error pages to JSON API clients
+    print(f"[Unhandled Error] {request.method} {request.url.path}: {exc}")
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "An internal server error occurred. Please try again."},
+    )
+
+
 @app.get("/ping")
 async def ping():
     return {"ping": "pong"}
 
 @app.get("/api/health")
 async def health_check():
+    from .services.auth_service import auth_service
+    db_mode = "postgres_configured" if settings.DATABASE_URL else ("sqlite_ephemeral_tmp" if auth_service.is_ephemeral else "sqlite_local")
     return {
         "status": "healthy",
         "app": settings.APP_NAME,
         "version": settings.APP_VERSION,
         "ai_engine": "operational",
-        "voice_stream": "ready"
+        "voice_stream": "ready",
+        "database_mode": db_mode,
+        "gemini_configured": bool(settings.GEMINI_API_KEY or os.getenv("GOOGLE_API_KEY")),
     }
 
 # ── Serve Built Frontend SPA ──────────────────────────────────────────────────

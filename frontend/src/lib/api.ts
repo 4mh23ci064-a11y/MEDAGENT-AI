@@ -94,7 +94,34 @@ export interface PatientProfileData {
   memory_enabled: boolean;
 }
 
-const API_BASE = '/api';
+const RAW_API_BASE = (import.meta as any).env?.VITE_API_BASE_URL?.trim();
+const API_BASE = RAW_API_BASE ? RAW_API_BASE.replace(/\/+$/, '') : '/api';
+
+async function safeJson<T = any>(res: Response, fallbackError = 'Request failed'): Promise<T> {
+  const text = await res.text();
+  if (!text || !text.trim()) {
+    if (!res.ok) {
+      throw new Error(`${fallbackError} (HTTP ${res.status})`);
+    }
+    return {} as T;
+  }
+
+  let parsed: any;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error(
+      res.ok
+        ? 'Received an invalid JSON response from the server.'
+        : `Server error (HTTP ${res.status}): The backend service returned an unexpected response.`
+    );
+  }
+
+  if (!res.ok) {
+    throw new Error(parsed?.detail || parsed?.message || `${fallbackError} (HTTP ${res.status})`);
+  }
+  return parsed as T;
+}
 
 export const api = {
   async sendChatMessage(
@@ -117,7 +144,7 @@ export const api = {
       })
     });
     if (!res.ok) throw new Error(`Chat API error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   /**
@@ -219,13 +246,13 @@ export const api = {
 
     const res = await fetch(`${API_BASE}/locations/search?${query.toString()}`);
     if (!res.ok) throw new Error(`Location search error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async getPlaceDetails(placeId: string): Promise<HealthcarePlace> {
     const res = await fetch(`${API_BASE}/locations/details/${encodeURIComponent(placeId)}`);
     if (!res.ok) throw new Error(`Place details error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async getDirections(
@@ -244,19 +271,19 @@ export const api = {
     });
     const res = await fetch(`${API_BASE}/locations/directions?${query.toString()}`);
     if (!res.ok) throw new Error(`Directions error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async geocodeLocation(query: string) {
     const res = await fetch(`${API_BASE}/locations/geocode?query=${encodeURIComponent(query)}`);
     if (!res.ok) throw new Error(`Geocoding error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async getMapConfig(): Promise<MapConfig> {
     const res = await fetch(`${API_BASE}/locations/config`);
     if (!res.ok) throw new Error(`Map config error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async submitFeedback(messageId: string, helpful: boolean, comment?: string) {
@@ -265,7 +292,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ message_id: messageId, helpful, comment })
     });
-    return await res.json();
+    return await safeJson(res);
   },
 
   async evaluateTriage(data: {
@@ -284,19 +311,19 @@ export const api = {
       body: JSON.stringify(data)
     });
     if (!res.ok) throw new Error(`Triage evaluation error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async searchMedications(query: string) {
     const res = await fetch(`${API_BASE}/medications/search?q=${encodeURIComponent(query)}`);
     if (!res.ok) throw new Error(`Medication search error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async listAllMedications() {
     const res = await fetch(`${API_BASE}/medications/all`);
     if (!res.ok) throw new Error(`Failed to load medications: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async checkInteractions(medications: string[]) {
@@ -306,7 +333,7 @@ export const api = {
       body: JSON.stringify(medications)
     });
     if (!res.ok) throw new Error(`Interaction check error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async analyzeMultipleMedicines(medicines: string[]) {
@@ -316,7 +343,7 @@ export const api = {
       body: JSON.stringify({ medicines })
     });
     if (!res.ok) throw new Error(`Multi-medicine analysis error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async askMedicationQuestion(medicineQuery: string, question: string, country: string = 'IN') {
@@ -325,7 +352,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ medicine_query: medicineQuery, question, country })
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || `Medication Q&A error: ${res.statusText}`);
     return body;
   },
@@ -338,7 +365,7 @@ export const api = {
       headers: { ...getAuthHeaders() },
       body: form
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || `Medicine image recognition error: ${res.statusText}`);
     return body;
   },
@@ -349,7 +376,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify({ text })
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || `Report analysis error: ${res.statusText}`);
     return body;
   },
@@ -362,7 +389,7 @@ export const api = {
       headers: { ...getAuthHeaders() },
       body: form
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || `Report upload error: ${res.statusText}`);
     return body;
   },
@@ -380,7 +407,7 @@ export const api = {
   async getSampleReport() {
     const res = await fetch(`${API_BASE}/reports/samples`);
     if (!res.ok) throw new Error(`Failed to fetch sample report`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async generateDoctorSummary(
@@ -406,7 +433,7 @@ export const api = {
       })
     });
     if (!res.ok) throw new Error(`Doctor summary generation error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async createDoctorHandoff(payload: {
@@ -426,7 +453,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify(payload)
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Failed to create handoff');
     return body;
   },
@@ -435,7 +462,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/summary/handoffs`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Failed to load handoffs');
     return body;
   },
@@ -450,7 +477,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/analytics/metrics${qs}`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || `Analytics error: ${res.statusText}`);
     return body;
   },
@@ -459,7 +486,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/analytics/audit-logs?limit=${limit}`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || `Audit logs error: ${res.statusText}`);
     return body;
   },
@@ -468,14 +495,14 @@ export const api = {
     const res = await fetch(`${API_BASE}/analytics/users?limit=${limit}`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || `Admin users error: ${res.statusText}`);
     return body;
   },
 
   async getAdminSetupStatus(): Promise<{ admin_exists: boolean; requires_setup_token: boolean }> {
     const res = await fetch(`${API_BASE}/auth/admin/setup-status`);
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Failed to check admin setup status');
     return body;
   },
@@ -492,7 +519,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Failed to create administrator account');
     return body;
   },
@@ -515,7 +542,7 @@ export const api = {
       headers: { ...getAuthHeaders() }
     });
     if (!res.ok) throw new Error(`Profile error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async updatePatientProfile(profile: PatientProfileData) {
@@ -525,7 +552,7 @@ export const api = {
       body: JSON.stringify(profile)
     });
     if (!res.ok) throw new Error(`Update profile error: ${res.statusText}`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async wipeMemory() {
@@ -533,7 +560,7 @@ export const api = {
       method: 'DELETE',
       headers: { ...getAuthHeaders() }
     });
-    return await res.json();
+    return await safeJson(res);
   },
 
   // ── Authentication & User Account ───────────────────────────────────────
@@ -552,7 +579,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Registration failed');
     return body;
   },
@@ -563,7 +590,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Login failed');
     return body;
   },
@@ -579,7 +606,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/auth/me`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Session expired');
     return body;
   },
@@ -595,7 +622,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify(data)
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Profile update failed');
     return body;
   },
@@ -608,7 +635,7 @@ export const api = {
       headers: { ...getAuthHeaders() },
       body: form
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Avatar upload failed');
     return body;
   },
@@ -618,7 +645,7 @@ export const api = {
       method: 'DELETE',
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Failed to remove avatar');
     return body;
   },
@@ -633,7 +660,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify(data)
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Password change failed');
     return body;
   },
@@ -644,7 +671,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ email })
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Request failed');
     return body;
   },
@@ -660,7 +687,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Password reset failed');
     return body;
   },
@@ -669,7 +696,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/auth/triage-history`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Could not load triage history');
     return body;
   },
@@ -678,7 +705,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/auth/report-history`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Could not load report history');
     return body;
   },
@@ -687,7 +714,7 @@ export const api = {
     const res = await fetch(`${API_BASE}/auth/saved-places`, {
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Could not load saved places');
     return body;
   },
@@ -698,7 +725,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify(place)
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Could not save facility');
     return body;
   },
@@ -708,14 +735,14 @@ export const api = {
       method: 'DELETE',
       headers: { ...getAuthHeaders() }
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Could not remove saved facility');
     return body;
   },
 
   async getGoogleOAuthConfig(): Promise<{ enabled: boolean; client_id: string | null }> {
     const res = await fetch(`${API_BASE}/auth/google/config`);
-    return await res.json();
+    return await safeJson(res);
   },
 
   async googleSignIn(idToken: string, rememberMe: boolean = true) {
@@ -724,7 +751,7 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id_token: idToken, remember_me: rememberMe })
     });
-    const body = await res.json();
+    const body = await safeJson(res);
     if (!res.ok) throw new Error(body.detail || 'Google Sign-In failed');
     return body;
   }
