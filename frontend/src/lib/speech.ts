@@ -146,9 +146,21 @@ export class SpeechEngine {
       ml: { male: "പുരുഷ ശബ്ദം തിരഞ്ഞെടുത്തു.", female: "സ്ത്രീ ശബ്ദം തിരഞ്ഞെടുത്തു." }
     };
     const msg = messages[lang]?.[gender] || messages.en[gender];
-    this.speak(msg, lang, undefined, undefined, (error) => {
-      this.onErrorCallback?.(error);
-    });
+    const resumeMobileMic = () => {
+      if (this.isMobileDevice() && this.onResultCallback && this.onErrorCallback) {
+        void this.startListening(lang, this.onResultCallback, this.onErrorCallback);
+      }
+    };
+    this.speak(
+      msg,
+      lang,
+      undefined,
+      resumeMobileMic,
+      (error) => {
+        this.onErrorCallback?.(error);
+        resumeMobileMic();
+      }
+    );
   }
 
 
@@ -383,7 +395,7 @@ export class SpeechEngine {
     };
     recorder.onerror = (event: any) => {
       console.warn('[MediaRecorder] Recording error:', event?.error || event);
-      this._usingMrFallback = false;
+      this._stopMediaRecorderFallback();
       this.onErrorCallback?.('mobile-recording-failed');
     };
     recorder.onstop = () => {
@@ -409,7 +421,7 @@ export class SpeechEngine {
       }, 3000);
     } catch (error) {
       console.warn('[MediaRecorder] Could not start recording:', error);
-      this._usingMrFallback = false;
+      this._stopMediaRecorderFallback();
       this.onErrorCallback?.('mobile-recording-failed');
     }
   }
