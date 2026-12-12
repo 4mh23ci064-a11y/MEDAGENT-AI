@@ -12,6 +12,111 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import tempfile
 
+
+DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+
+class _PostgresCompatConnection:
+    """Small SQLite-compatible adapter for the existing auth service SQL.
+
+    Uses psycopg 3 with dictionary rows. It intentionally implements only the
+    connection methods used by AuthService, keeping the API layer unchanged.
+    """
+
+    def __init__(self, dsn: str):
+        try:
+            import psycopg
+            from psycopg.rows import dict_row
+            from psycopg.types.json import set_json_loads
+        except ImportError as exc:
+            raise RuntimeError("PostgreSQL support requires psycopg[binary].") from exc
+
+        self._conn = psycopg.connect(
+            dsn,
+            row_factory=dict_row,
+            sslmode="require",
+            prepare_threshold=None,
+        )
+        set_json_loads(
+            lambda value: value.decode("utf-8") if isinstance(value, bytes) else value,
+            self._conn,
+        )
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            if exc_type is not None:
+                self._conn.rollback()
+            else:
+                self._conn.commit()
+        finally:
+            self._conn.close()
+        return False
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    @staticmethod
+    def _translate_sql(sql: str) -> str:
+        statement = sql.strip().rstrip(";")
+        upper = statement.upper()
+
+        if upper.startswith("INSERT OR IGNORE INTO "):
+            statement = statement.replace("INSERT OR IGNORE INTO", "INSERT INTO", 1)
+            statement += " ON CONFLICT DO NOTHING"
+        elif upper.startswith("INSERT OR REPLACE INTO "):
+            statement = statement.replace("INSERT OR REPLACE INTO", "INSERT INTO", 1)
+            normalized = statement.lower()
+            if "into password_resets" in normalized:
+                statement += (
+                    " ON CONFLICT (email) DO UPDATE SET "
+                    "code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at"
+                )
+            elif "into patient_profiles" in normalized:
+                statement += (
+                    " ON CONFLICT (user_id) DO UPDATE SET "
+                    "profile_json = EXCLUDED.profile_json, updated_at = EXCLUDED.updated_at"
+                )
+            elif "into saved_places" in normalized:
+                statement += (
+                    " ON CONFLICT (user_id, place_id) DO UPDATE SET "
+                    "place_type = EXCLUDED.place_type, name = EXCLUDED.name, "
+                    "address = EXCLUDED.address, phone = EXCLUDED.phone, "
+                    "place_json = EXCLUDED.place_json, created_at = EXCLUDED.created_at"
+                )
+            else:
+                raise RuntimeError("Unmapped SQLite replace statement in PostgreSQL adapter.")
+
+        statement = statement.replace("?", "%s")
+        json_parameter_positions = {
+            "patient_profiles": ("profile_json", 2),
+            "triage_history": ("result_json", 7),
+            "doctor_handoffs": ("handoff_json", 8),
+            "saved_places": ("place_json", 7),
+            "analytics_events": ("metadata_json", 7),
+        }
+        lower = statement.lower()
+        for table, (column, position) in json_parameter_positions.items():
+            if lower.startswith("insert into " + table) and column in lower:
+                values_index = lower.find(" values ")
+                if values_index >= 0:
+                    prefix, values = statement[:values_index], statement[values_index:]
+                    matches = list(re.finditer(r"%s", values))
+                    if len(matches) >= position:
+                        match = matches[position - 1]
+                        values = values[:match.end()] + "::jsonb" + values[match.end():]
+                        statement = prefix + values
+                break
+        return statement
+
+    def execute(self, sql: str, params=()):
+        return self._conn.execute(self._translate_sql(sql), params or ())
+
+
 _DEFAULT_DATA_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "data"))
 
 
@@ -115,15 +220,41 @@ class AuthService:
         os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
         os.makedirs(AVATAR_DIR, exist_ok=True)
         self._login_attempts: Dict[str, List[float]] = {}
-        self.is_ephemeral = IS_EPHEMERAL_STORAGE
+        self.is_postgres = bool(DATABASE_URL)
+        self.is_ephemeral = (not self.is_postgres) and IS_EPHEMERAL_STORAGE
         self._init_db()
 
-    def _get_conn(self) -> sqlite3.Connection:
+    def _get_conn(self):
+        if DATABASE_URL:
+            return _PostgresCompatConnection(DATABASE_URL)
         conn = sqlite3.connect(DB_PATH, check_same_thread=False)
         conn.row_factory = sqlite3.Row
         return conn
 
     def _init_db(self):
+        if DATABASE_URL:
+            required_tables = (
+                "users", "revoked_tokens", "password_resets", "patient_profiles",
+                "triage_history", "doctor_handoffs", "saved_places",
+                "report_history", "analytics_events", "audit_logs",
+            )
+            with self._get_conn() as conn:
+                placeholders = ", ".join(["%s"] * len(required_tables))
+                rows = conn.execute(
+                    "SELECT table_name FROM information_schema.tables "
+                    "WHERE table_schema = 'public' AND table_name IN (" + placeholders + ")",
+                    required_tables,
+                ).fetchall()
+                found = {row["table_name"] for row in rows}
+                missing = sorted(set(required_tables) - found)
+                if missing:
+                    raise RuntimeError(
+                        "Supabase database is missing required infiHeal AI tables: "
+                        + ", ".join(missing)
+                    )
+            return
+
+        # Local development continues to use SQLite when DATABASE_URL is absent.
         with self._get_conn() as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS users (
@@ -391,6 +522,7 @@ class AuthService:
                     full_name, email, mobile_number, password_hash,
                     date_of_birth, gender, avatar_url, terms_accepted, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, '', ?, ?, ?)
+                RETURNING id
                 """,
                 (
                     name_clean,
@@ -404,7 +536,7 @@ class AuthService:
                     now_iso,
                 ),
             )
-            user_id = cur.lastrowid
+            user_id = cur.fetchone()["id"]
             # Initialize private patient health profile for this user
             default_profile = {
                 "name": name_clean,
@@ -791,10 +923,11 @@ class AuthService:
                     full_name, email, mobile_number, password_hash,
                     date_of_birth, gender, avatar_url, terms_accepted, auth_provider, last_active_at, created_at, updated_at
                 ) VALUES (?, ?, '', ?, '', '', ?, 1, 'google', ?, ?, ?)
+                RETURNING id
                 """,
                 (full_name.strip() or email_clean.split("@")[0], email_clean, random_hash, avatar_url, now_iso, now_iso, now_iso),
             )
-            user_id = cur.lastrowid
+            user_id = cur.fetchone()["id"]
             default_profile = {
                 "name": full_name.strip() or email_clean.split("@")[0],
                 "age": None,
