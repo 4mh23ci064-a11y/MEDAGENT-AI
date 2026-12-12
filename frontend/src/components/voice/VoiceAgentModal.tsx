@@ -249,7 +249,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
             <div className="flex items-center bg-slate-800/90 border border-slate-700/80 rounded-xl p-0.5">
               <button
                 type="button"
-                onClick={() => setVoiceGender('female', true)}
+                onClick={() => { speechEngine.unlockMobileAudio(); setVoiceGender('female', true); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   voiceGender === 'female'
                     ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-md ring-2 ring-emerald-400/50'
@@ -262,7 +262,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setVoiceGender('male', true)}
+                onClick={() => { speechEngine.unlockMobileAudio(); setVoiceGender('male', true); }}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                   voiceGender === 'male'
                     ? 'bg-gradient-to-r from-cyan-500 to-blue-500 text-slate-950 shadow-md ring-2 ring-cyan-400/50'
@@ -313,7 +313,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
 
         {/* Central Dynamic Voice Orb & Status */}
         <div className="w-full min-w-0 flex flex-col items-center my-2">
-          <div className="w-full max-w-[240px] sm:max-w-none flex justify-center overflow-hidden"><VoiceOrb state={status} onClick={status === 'speaking' ? interruptAI : undefined} /></div>
+          <div className="w-full max-w-[240px] sm:max-w-none flex justify-center overflow-hidden"><VoiceOrb state={status} onClick={status === 'speaking' ? interruptAI : (speechEngine.isMobileDevice() ? () => { speechEngine.unlockMobileAudio(); resetSession(); } : undefined)} /></div>
           
           <div className="text-center mt-2">
             <div className="text-center text-sm sm:text-base font-bold text-white tracking-wide break-words">
@@ -420,7 +420,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                onClick={resetSession}
+                onClick={() => { speechEngine.unlockMobileAudio(); resetSession(); }}
                 className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl transition-all shadow-sm"
               >
                 Retry Mic

@@ -23,6 +23,9 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+      - name: Check voice API syntax
+        working-directory: backend
+        run: python -m py_compile app/api/voice.py
       - name: Run database adapter unit tests
         working-directory: backend
         run: python -m unittest discover -s tests -v

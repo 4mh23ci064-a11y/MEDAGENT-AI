@@ -1,4 +1,8 @@
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, UploadFile, File, Form
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, UploadFile, File, Form, HTTPException, Response
+from pydantic import BaseModel, Field
+from typing import Literal
+import io
+import wave
 import json
 import asyncio
 import re
@@ -77,6 +81,113 @@ async def transcribe_audio(
         err_str = str(e)
         print(f"[Voice Transcribe] Error: {err_str}")
         return {"transcript": "", "error": err_str}
+
+
+class MobileVoiceSynthesisRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=1800)
+    language: Literal["en", "kn", "hi", "ta", "te", "ml"] = "en"
+    gender: Literal["male", "female"] = "female"
+
+
+@router.post("/synthesize")
+async def synthesize_mobile_voice(payload: MobileVoiceSynthesisRequest):
+    """
+    Server-side mobile TTS using fixed, gender-labelled Gemini voices.
+    The Gemini API key remains server-side; desktop speech synthesis is unchanged.
+    """
+    text_to_speak = payload.text.strip()
+    if not text_to_speak:
+        raise HTTPException(status_code=400, detail="Speech text is empty.")
+
+    client = agent_engine._gemini_client
+    if not client:
+        raise HTTPException(status_code=503, detail="Mobile voice synthesis is not configured.")
+
+    # Voice choices are based on Google's published Gemini-TTS voice catalogue.
+    # Charon is listed as male and Kore as female.
+    voice_name = "Charon" if payload.gender == "male" else "Kore"
+    language_codes = {
+        "en": "en-IN",
+        "kn": "kn-IN",
+        "hi": "hi-IN",
+        "ta": "ta-IN",
+        "te": "te-IN",
+        "ml": "ml-IN",
+    }
+    language_code = language_codes[payload.language]
+
+    try:
+        from google.genai import types as genai_types
+
+        config = genai_types.GenerateContentConfig(
+            response_modalities=["AUDIO"],
+            speech_config=genai_types.SpeechConfig(
+                language_code=language_code,
+                voice_config=genai_types.VoiceConfig(
+                    prebuilt_voice_config=genai_types.PrebuiltVoiceConfig(
+                        voice_name=voice_name
+                    )
+                ),
+            ),
+        )
+
+        response = await asyncio.to_thread(
+            client.models.generate_content,
+            model="gemini-3.8-flash-tts",
+            contents=[{
+                "role": "user",
+                "parts": [{
+                    "text": (
+                        "Read the following text exactly as written. Do not summarize, "
+                        "translate, add words, or omit any words.\n\n"
+                        + text_to_speak
+                    )
+                }],
+            }],
+            config=config,
+        )
+
+        audio_data = None
+        audio_mime = "audio/wav"
+        for candidate in (response.candidates or []):
+            content = getattr(candidate, "content", None)
+            for part in (getattr(content, "parts", None) or []):
+                inline_data = getattr(part, "inline_data", None)
+                if inline_data and getattr(inline_data, "data", None):
+                    audio_data = inline_data.data
+                    audio_mime = (getattr(inline_data, "mime_type", None) or "audio/wav").lower()
+                    break
+            if audio_data:
+                break
+
+        if not audio_data:
+            raise RuntimeError("Gemini TTS returned no audio data.")
+
+        # Gemini TTS unary output is normally WAV. Handle headerless PCM safely
+        # if a model response reports a PCM MIME type.
+        if "pcm" in audio_mime and "wav" not in audio_mime:
+            wav_buffer = io.BytesIO()
+            with wave.open(wav_buffer, "wb") as wav_file:
+                wav_file.setnchannels(1)
+                wav_file.setsampwidth(2)
+                wav_file.setframerate(24000)
+                wav_file.writeframes(audio_data)
+            audio_data = wav_buffer.getvalue()
+
+        return Response(
+            content=audio_data,
+            media_type="audio/wav",
+            headers={"Cache-Control": "no-store", "X-Voice-Engine": "gemini-tts"},
+        )
+
+    except HTTPException:
+        raise
+    except Exception as exc:
+        print(f"[Mobile TTS] Synthesis failed ({payload.language}, {payload.gender}): {exc}")
+        raise HTTPException(
+            status_code=502,
+            detail="Mobile voice generation failed. Please tap Listen Now and try again.",
+        )
 
 voice_sessions_active = 0
 voice_sessions_total = 0

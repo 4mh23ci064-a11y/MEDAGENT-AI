@@ -1,4 +1,5 @@
 import { LanguageCode, LANGUAGES } from './translations';
+import { api } from './api';
 
 export type VoiceGender = 'female' | 'male';
 
@@ -29,6 +30,13 @@ export class SpeechEngine {
   private _usingMrFallback: boolean = false;
   private _mrSilenceCount: number = 0;         // consecutive silent polls
   private _mrLastTranscript: string = '';       // debounce identical results
+  private _mrChunkSequence: number = 0;
+  private _mrNextTranscriptSequence: number = 0;
+  private _mrTranscriptResults: Map<number, string> = new Map();
+  private _mrTranscriptAccumulator: string = '';
+  private _mrGeneration: number = 0;
+  private mobileAudio: HTMLAudioElement | null = null;
+  private mobileAudioUrl: string | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -47,6 +55,75 @@ export class SpeechEngine {
           window.speechSynthesis.getVoices();
         };
       }
+    }
+  }
+
+  public isMobileDevice(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    const ua = navigator.userAgent || '';
+    const isIPadDesktopMode = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || isIPadDesktopMode;
+  }
+
+  private getMobileAudioElement(): HTMLAudioElement | null {
+    if (typeof window === 'undefined' || !('Audio' in window)) return null;
+    if (!this.mobileAudio) {
+      this.mobileAudio = new Audio();
+      this.mobileAudio.preload = 'auto';
+      this.mobileAudio.setAttribute('playsinline', '');
+      this.mobileAudio.setAttribute('webkit-playsinline', '');
+    }
+    return this.mobileAudio;
+  }
+
+  /** Unlock phone audio playback from a real tap/click. */
+  public unlockMobileAudio() {
+    if (!this.isMobileDevice()) return;
+    const audio = this.getMobileAudioElement();
+    if (!audio) return;
+
+    const sampleRate = 8000;
+    const sampleCount = 800;
+    const pcmBytes = sampleCount * 2;
+    const wav = new ArrayBuffer(44 + pcmBytes);
+    const view = new DataView(wav);
+    const writeText = (offset: number, value: string) => {
+      for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+    };
+    writeText(0, 'RIFF');
+    view.setUint32(4, 36 + pcmBytes, true);
+    writeText(8, 'WAVE');
+    writeText(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeText(36, 'data');
+    view.setUint32(40, pcmBytes, true);
+
+    const silentUrl = URL.createObjectURL(new Blob([wav], { type: 'audio/wav' }));
+    audio.volume = 0;
+    audio.src = silentUrl;
+    audio.load();
+    const unlockPromise = audio.play();
+    if (unlockPromise && typeof unlockPromise.then === 'function') {
+      unlockPromise.then(() => {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.volume = 1;
+        audio.removeAttribute('src');
+        audio.load();
+        URL.revokeObjectURL(silentUrl);
+      }).catch(() => {
+        audio.volume = 1;
+        URL.revokeObjectURL(silentUrl);
+      });
+    } else {
+      audio.volume = 1;
+      URL.revokeObjectURL(silentUrl);
     }
   }
 
@@ -69,7 +146,21 @@ export class SpeechEngine {
       ml: { male: "പുരുഷ ശബ്ദം തിരഞ്ഞെടുത്തു.", female: "സ്ത്രീ ശബ്ദം തിരഞ്ഞെടുത്തു." }
     };
     const msg = messages[lang]?.[gender] || messages.en[gender];
-    this.speak(msg, lang);
+    const resumeMobileMic = () => {
+      if (this.isMobileDevice() && this.onResultCallback && this.onErrorCallback) {
+        void this.startListening(lang, this.onResultCallback, this.onErrorCallback);
+      }
+    };
+    this.speak(
+      msg,
+      lang,
+      undefined,
+      resumeMobileMic,
+      (error) => {
+        this.onErrorCallback?.(error);
+        resumeMobileMic();
+      }
+    );
   }
 
 
@@ -174,8 +265,19 @@ export class SpeechEngine {
     this.shouldKeepListening = true;
     this.currentTranscript = '';
 
+    // Phones use the app's Gemini transcription path instead of fragile
+    // continuous Web Speech implementations. Desktop behavior is unchanged.
+    if (this.isMobileDevice()) {
+      this.shouldKeepListening = false;
+      if (this.recognition && this.isListening) {
+        try { this.recognition.abort(); } catch (_) {}
+      }
+      this.isListening = false;
+      await this._startMediaRecorderFallback(lang);
+      return;
+    }
+
     if (!this.recognition) {
-      // No Web Speech API at all — go straight to Gemini MediaRecorder fallback
       console.info('[SpeechEngine] No Web Speech API — using Gemini audio transcription');
       await this._startMediaRecorderFallback(lang);
       return;
@@ -189,7 +291,8 @@ export class SpeechEngine {
         this.recognition.start();
         this.isListening = true;
       } catch (e: any) {
-        // Already started or busy
+        console.warn('[SpeechEngine] Could not start Web Speech recognition:', e);
+        this.onErrorCallback?.('speech-recognition-start-failed');
       }
     }
 
@@ -201,121 +304,250 @@ export class SpeechEngine {
   // Records audio in 3-second chunks, sends each to /api/voice/transcribe (Gemini).
 
   private async _startMediaRecorderFallback(lang: LanguageCode) {
-    if (this._usingMrFallback) return; // Already running
-    this._usingMrFallback = true;
+    if (this._usingMrFallback) return;
     this._mrSilenceCount = 0;
     this._mrLastTranscript = '';
+    this._mrGeneration++;
+    this._mrChunkSequence = 0;
+    this._mrNextTranscriptSequence = 0;
+    this._mrTranscriptResults.clear();
+    this._mrTranscriptAccumulator = '';
+
+    if (typeof navigator === 'undefined' ||
+        !navigator.mediaDevices?.getUserMedia ||
+        typeof MediaRecorder === 'undefined') {
+      this._usingMrFallback = false;
+      this.onErrorCallback?.('media-recorder-unsupported');
+      return;
+    }
+
+    this._usingMrFallback = true;
     console.info('[MediaRecorder] Starting Gemini audio transcription fallback');
 
     try {
-      // Reuse existing mic stream if already open (avoids double permission request)
       const stream = this.micStream || await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
         video: false
       });
       this._mrStream = stream;
-
-      // Wire stream into mic analyser for the volume bar animation
-      if (!this.micStream) {
-        this.micStream = stream;
-      }
-      // Always (re)init analyser if needed
+      if (!this.micStream) this.micStream = stream;
       await this.initMicrophoneAnalyser();
-
-      this._startMrRecordingCycle(lang);
+      this._startMrRecordingCycle(lang, this._mrGeneration);
     } catch (e: any) {
       this._usingMrFallback = false;
       console.warn('[MediaRecorder] Could not access microphone:', e);
-      if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
+      if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError' || e.name === 'SecurityError') {
         this.onErrorCallback?.('not-allowed');
-      } else {
+      } else if (e.name === 'NotFoundError' || e.name === 'DevicesNotFoundError') {
         this.onErrorCallback?.('audio-capture');
+      } else {
+        this.onErrorCallback?.('mobile-microphone-start-failed');
       }
     }
   }
 
-  private _startMrRecordingCycle(lang: LanguageCode) {
-    if (!this._usingMrFallback || !this._mrStream) return;
-
-    // Pick best supported MIME
-    const preferredMimes = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/ogg'];
-    let chosenMime = 'audio/webm';
-    for (const m of preferredMimes) {
-      if (MediaRecorder.isTypeSupported(m)) { chosenMime = m; break; }
+  private _startMrRecordingCycle(lang: LanguageCode, generation: number) {
+    if (!this._usingMrFallback || generation !== this._mrGeneration || !this._mrStream) return;
+    if (typeof MediaRecorder === 'undefined') {
+      this._usingMrFallback = false;
+      this.onErrorCallback?.('media-recorder-unsupported');
+      return;
     }
+
+    // iOS Safari commonly records MP4; Android Chrome commonly records WebM.
+    const preferredMimes = [
+      'audio/mp4',
+      'audio/webm;codecs=opus',
+      'audio/webm',
+      'audio/ogg;codecs=opus',
+      'audio/ogg',
+      'audio/aac'
+    ];
+    let chosenMime = '';
+    try {
+      if (typeof MediaRecorder.isTypeSupported === 'function') {
+        chosenMime = preferredMimes.find(mime => MediaRecorder.isTypeSupported(mime)) || '';
+      }
+    } catch (_) {}
 
     this._mrChunks = [];
     let recorder: MediaRecorder;
     try {
-      recorder = new MediaRecorder(this._mrStream, { mimeType: chosenMime });
-    } catch (e) {
-      recorder = new MediaRecorder(this._mrStream);
+      recorder = chosenMime
+        ? new MediaRecorder(this._mrStream, { mimeType: chosenMime })
+        : new MediaRecorder(this._mrStream);
+    } catch (error) {
+      console.warn('[MediaRecorder] Preferred MIME unavailable; using browser default:', error);
+      try {
+        recorder = new MediaRecorder(this._mrStream);
+      } catch (_) {
+        this._usingMrFallback = false;
+        this.onErrorCallback?.('media-recorder-unsupported');
+        return;
+      }
     }
+
     this._mediaRecorder = recorder;
+    const actualMime = recorder.mimeType || chosenMime || 'audio/webm';
 
-    recorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) this._mrChunks.push(e.data);
+    recorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) this._mrChunks.push(event.data);
     };
-
-    recorder.onstop = async () => {
-      if (!this._usingMrFallback || this.isSpeakingQueue) return;
-      const blob = new Blob(this._mrChunks, { type: chosenMime });
+    recorder.onerror = (event: any) => {
+      console.warn('[MediaRecorder] Recording error:', event?.error || event);
+      this._stopMediaRecorderFallback();
+      this.onErrorCallback?.('mobile-recording-failed');
+    };
+    recorder.onstop = () => {
+      if (!this._usingMrFallback || generation !== this._mrGeneration || this.isSpeakingQueue) return;
+      const blob = new Blob(this._mrChunks, { type: actualMime });
       this._mrChunks = [];
-      await this._sendChunkToGemini(blob, lang, chosenMime);
-      // Start next cycle only if still listening and not speaking
+      const sequence = this._mrChunkSequence++;
+
+      // Start the next recording immediately. Do not leave a 1–3 second
+      // microphone gap while Gemini transcribes the previous audio chunk.
       if (this._usingMrFallback && !this.isSpeakingQueue) {
-        this._startMrRecordingCycle(lang);
+        this._startMrRecordingCycle(lang, generation);
       }
+      void this._sendChunkToGemini(blob, lang, actualMime, sequence, generation);
     };
 
-    recorder.start();
-    // Stop after 3 seconds to send a chunk
-    this._mrPollTimer = setTimeout(() => {
-      if (recorder.state === 'recording') {
-        try { recorder.stop(); } catch (_) {}
-      }
-    }, 3000);
+    try {
+      recorder.start();
+      this._mrPollTimer = setTimeout(() => {
+        if (recorder.state === 'recording') {
+          try { recorder.stop(); } catch (_) {}
+        }
+      }, 3000);
+    } catch (error) {
+      console.warn('[MediaRecorder] Could not start recording:', error);
+      this._stopMediaRecorderFallback();
+      this.onErrorCallback?.('mobile-recording-failed');
+    }
   }
 
-  private async _sendChunkToGemini(blob: Blob, lang: LanguageCode, mime: string) {
+  private mergeMobileTranscript(existing: string, incoming: string): string {
+    const current = existing.trim();
+    const next = incoming.trim();
+    if (!current) return next;
+    if (!next) return current;
+
+    const currentNorm = current.toLowerCase();
+    const nextNorm = next.toLowerCase();
+    if (currentNorm === nextNorm || currentNorm.includes(nextNorm)) return current;
+    if (nextNorm.includes(currentNorm)) return next;
+
+    const currentWords = current.split(/\s+/);
+    const nextWords = next.split(/\s+/);
+    const maxOverlap = Math.min(currentWords.length, nextWords.length, 12);
+    let overlap = 0;
+    for (let count = maxOverlap; count > 0; count--) {
+      const tail = currentWords.slice(-count).join(' ').toLowerCase();
+      const head = nextWords.slice(0, count).join(' ').toLowerCase();
+      if (tail === head) {
+        overlap = count;
+        break;
+      }
+    }
+    return [...currentWords, ...nextWords.slice(overlap)].join(' ').trim();
+  }
+
+  private queueMobileTranscriptResult(sequence: number, transcript: string, generation: number) {
+    if (!this._usingMrFallback || generation !== this._mrGeneration) return;
+    this._mrTranscriptResults.set(sequence, transcript);
+
+    // API requests can finish out of order; process chunk transcripts in the
+    // same chronological order in which the recorder captured them.
+    while (this._mrTranscriptResults.has(this._mrNextTranscriptSequence)) {
+      const chunkText = (this._mrTranscriptResults.get(this._mrNextTranscriptSequence) || '').trim();
+      this._mrTranscriptResults.delete(this._mrNextTranscriptSequence);
+      this._mrNextTranscriptSequence++;
+
+      if (!chunkText || chunkText.toUpperCase() === 'SILENCE') {
+        this._mrSilenceCount++;
+        if (this._mrTranscriptAccumulator && this._mrSilenceCount >= 1) {
+          if (this.silenceTimer) clearTimeout(this.silenceTimer);
+          this.silenceTimer = setTimeout(() => {
+            if (!this._usingMrFallback || this.isSpeakingQueue) return;
+            const finalText = this._mrTranscriptAccumulator.trim();
+            this._mrTranscriptAccumulator = '';
+            this._mrLastTranscript = '';
+            if (finalText.length > 1) this.onResultCallback?.(finalText, true);
+          }, 900);
+        }
+        continue;
+      }
+
+      this._mrSilenceCount = 0;
+      const merged = this.mergeMobileTranscript(this._mrTranscriptAccumulator, chunkText);
+      if (!merged || merged === this._mrTranscriptAccumulator) continue;
+
+      this._mrTranscriptAccumulator = merged;
+      this._mrLastTranscript = chunkText;
+      this.onResultCallback?.(merged, false);
+
+      if (this.silenceTimer) clearTimeout(this.silenceTimer);
+      // A chunk is three seconds long. Keep listening through the next chunk
+      // instead of treating the recorder's stop event as the user's pause.
+      this.silenceTimer = setTimeout(() => {
+        if (!this._usingMrFallback || this.isSpeakingQueue) return;
+        const finalText = this._mrTranscriptAccumulator.trim();
+        this._mrTranscriptAccumulator = '';
+        this._mrLastTranscript = '';
+        if (finalText.length > 1) this.onResultCallback?.(finalText, true);
+      }, 6500);
+    }
+  }
+
+  private async _sendChunkToGemini(blob: Blob, lang: LanguageCode, mime: string, sequence: number, generation: number) {
     try {
-      if (!this._usingMrFallback || this.isSpeakingQueue) return;
+      if (!this._usingMrFallback || generation !== this._mrGeneration || this.isSpeakingQueue) return;
+      if (!blob.size || blob.size < 500) {
+        this.queueMobileTranscriptResult(sequence, '', generation);
+        return;
+      }
+
       const form = new FormData();
-      // Strip codec suffix for MIME in filename/type
-      const simpleMime = mime.split(';')[0];
-      const ext = simpleMime.includes('ogg') ? 'ogg' : 'webm';
-      form.append('file', blob, `audio.${ext}`);
+      const normalizedMime = (mime || blob.type || 'audio/webm').split(';')[0].toLowerCase();
+      const extension = normalizedMime.includes('mp4') ? 'mp4'
+        : normalizedMime.includes('ogg') ? 'ogg'
+        : normalizedMime.includes('wav') ? 'wav'
+        : normalizedMime.includes('aac') ? 'aac'
+        : 'webm';
+      form.append('file', blob, `audio.${extension}`);
       form.append('language', lang);
 
       const res = await fetch('/api/voice/transcribe', { method: 'POST', body: form });
-      if (!res.ok || !this._usingMrFallback || this.isSpeakingQueue) return;
-      const data = await res.json();
-      const transcript: string = (data.transcript || '').trim();
-
-      if (!transcript || transcript === this._mrLastTranscript) {
-        this._mrSilenceCount++;
+      if (!res.ok) {
+        const detail = await res.text().catch(() => '');
+        if (generation !== this._mrGeneration) return;
+        console.warn('[MediaRecorder] Transcription API failed:', res.status, detail);
+        this._stopMediaRecorderFallback();
+        this.onErrorCallback?.('transcription-failed');
         return;
       }
-      this._mrSilenceCount = 0;
-      this._mrLastTranscript = transcript;
 
-      // Show live interim text
-      this.onResultCallback?.(transcript, false);
+      const data = await res.json();
+      if (generation !== this._mrGeneration) return;
+      if (data.error) {
+        console.warn('[MediaRecorder] Transcription service error:', data.error);
+        this._stopMediaRecorderFallback();
+        this.onErrorCallback?.('transcription-failed');
+        return;
+      }
 
-      // Fire final after a brief pause (simulates browser VAD)
-      if (this.silenceTimer) clearTimeout(this.silenceTimer);
-      this.silenceTimer = setTimeout(() => {
-        if (!this._usingMrFallback || this.isSpeakingQueue) return;
-        this._mrLastTranscript = '';
-        this.onResultCallback?.(transcript, true);
-      }, 600);
-
-    } catch (e) {
-      console.warn('[MediaRecorder] Transcription request failed:', e);
+      const transcript: string = (data.transcript || '').trim();
+      this.queueMobileTranscriptResult(sequence, transcript, generation);
+    } catch (error) {
+      if (generation !== this._mrGeneration) return;
+      console.warn('[MediaRecorder] Transcription request failed:', error);
+      this._stopMediaRecorderFallback();
+      this.onErrorCallback?.('transcription-failed');
     }
   }
 
   private _stopMediaRecorderFallback() {
+    this._mrGeneration++;
     this._usingMrFallback = false;
     if (this._mrPollTimer) { clearTimeout(this._mrPollTimer); this._mrPollTimer = null; }
     if (this._mediaRecorder && this._mediaRecorder.state !== 'inactive') {
@@ -323,8 +555,14 @@ export class SpeechEngine {
     }
     this._mediaRecorder = null;
     this._mrChunks = [];
+    this._mrTranscriptResults.clear();
+    this._mrTranscriptAccumulator = '';
+    this._mrLastTranscript = '';
+    this._mrChunkSequence = 0;
+    this._mrNextTranscriptSequence = 0;
     if (this._mrStream) {
       this._mrStream.getTracks().forEach(t => t.stop());
+      if (this.micStream === this._mrStream) this.micStream = null;
       this._mrStream = null;
     }
   }
@@ -359,7 +597,8 @@ export class SpeechEngine {
     onEnd?: () => void,
     onError?: (err: string) => void
   ) {
-    if (!this.isSpeechSynthesisSupported()) {
+    // Mobile uses server-generated audio and does not depend on browser TTS support.
+    if (!this.isMobileDevice() && !this.isSpeechSynthesisSupported()) {
       onError?.("Speech synthesis not supported.");
       return;
     }
@@ -367,8 +606,10 @@ export class SpeechEngine {
     // Stop microphone capture while AI is speaking to prevent feedback loops
     this.stopListening();
 
-    // Instant cancellation of previous speech
-    window.speechSynthesis.cancel();
+    // Cancel only the desktop browser speech queue; mobile uses HTMLAudioElement.
+    if (this.isSpeechSynthesisSupported()) {
+      window.speechSynthesis.cancel();
+    }
     this.sentenceQueue = [];
     this.isSpeakingQueue = false;
 
@@ -451,7 +692,7 @@ export class SpeechEngine {
       && !/(^|[^a-z])(female|zira|susan|samantha|victoria|karen|hazel|catherine|heera|priya|swara|geeta|meera|veena|kalpana)(?=$|[^a-z])/.test(identity);
   }
 
-  private playNextSentence(
+  private playNextMobileSentence(
     lang: LanguageCode,
     onStart?: () => void,
     onEnd?: () => void,
@@ -459,6 +700,90 @@ export class SpeechEngine {
   ) {
     void (async () => {
       if (this.sentenceQueue.length === 0) {
+        this.isSpeakingQueue = false;
+        onEnd?.();
+        return;
+      }
+
+      this.isSpeakingQueue = true;
+      const sentence = this.sentenceQueue.shift()!;
+      let blobUrl: string | null = null;
+      let finished = false;
+      let watchdog: ReturnType<typeof setTimeout> | null = null;
+
+      const finish = (continueQueue: boolean) => {
+        if (finished) return;
+        finished = true;
+        if (watchdog) clearTimeout(watchdog);
+        if (this.mobileAudio) {
+          this.mobileAudio.onended = null;
+          this.mobileAudio.onerror = null;
+        }
+        if (blobUrl) URL.revokeObjectURL(blobUrl);
+        this.mobileAudioUrl = null;
+
+        if (continueQueue) {
+          this.playNextMobileSentence(lang, undefined, onEnd, onError);
+        } else {
+          this.sentenceQueue = [];
+          this.isSpeakingQueue = false;
+          onEnd?.();
+        }
+      };
+
+      try {
+        const audioBlob = await api.synthesizeVoice(sentence, lang, this.voiceGender);
+        const audio = this.getMobileAudioElement();
+        if (!audio) throw new Error('Mobile audio playback is unavailable.');
+
+        blobUrl = URL.createObjectURL(audioBlob);
+        this.mobileAudioUrl = blobUrl;
+        audio.pause();
+        audio.src = blobUrl;
+        audio.volume = 1;
+        audio.setAttribute('playsinline', '');
+        audio.setAttribute('webkit-playsinline', '');
+        audio.load();
+
+        audio.onended = () => finish(true);
+        audio.onerror = () => {
+          onError?.('mobile-audio-playback-failed');
+          finish(false);
+        };
+        watchdog = setTimeout(() => {
+          onError?.('mobile-audio-playback-timeout');
+          finish(false);
+        }, 45000);
+
+        try {
+          await audio.play();
+          onStart?.();
+        } catch (playError: any) {
+          console.warn('[Mobile TTS] Playback was blocked:', playError);
+          onError?.(playError?.name === 'NotAllowedError' ? 'tap-to-enable-audio' : 'mobile-audio-playback-failed');
+          finish(false);
+        }
+      } catch (error) {
+        console.warn('[Mobile TTS] Voice synthesis failed:', error);
+        onError?.('mobile-tts-failed');
+        finish(false);
+      }
+    })();
+  }
+
+  private playNextSentence(
+    lang: LanguageCode,
+    onStart?: () => void,
+    onEnd?: () => void,
+    onError?: (err: string) => void
+  ) {
+    void (async () => {
+      if (this.isMobileDevice()) {
+      this.playNextMobileSentence(lang, onStart, onEnd, onError);
+      return;
+    }
+
+    if (this.sentenceQueue.length === 0) {
         this.isSpeakingQueue = false;
         onEnd?.();
         return;
@@ -576,6 +901,17 @@ export class SpeechEngine {
   }
 
   public stopSpeaking() {
+    if (this.mobileAudio) {
+      this.mobileAudio.pause();
+      this.mobileAudio.onended = null;
+      this.mobileAudio.onerror = null;
+      this.mobileAudio.removeAttribute('src');
+      this.mobileAudio.load();
+    }
+    if (this.mobileAudioUrl) {
+      URL.revokeObjectURL(this.mobileAudioUrl);
+      this.mobileAudioUrl = null;
+    }
     this.sentenceQueue = [];
     this.isSpeakingQueue = false;
     if (this.isSpeechSynthesisSupported()) {

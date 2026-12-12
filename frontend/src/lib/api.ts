@@ -213,6 +213,30 @@ export const api = {
     }
   },
 
+  // ── Mobile voice synthesis API ──────────────────────────────────────────
+  async synthesizeVoice(text: string, language: string, gender: 'male' | 'female'): Promise<Blob> {
+    const res = await fetch(`${API_BASE}/voice/synthesize`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, language, gender })
+    });
+
+    if (!res.ok) {
+      let message = `Mobile voice synthesis failed (HTTP ${res.status}).`;
+      try {
+        const payload = await res.json();
+        message = payload?.detail || message;
+      } catch (_) {}
+      throw new Error(message);
+    }
+
+    const audio = await res.blob();
+    if (!audio.size) {
+      throw new Error('The mobile voice service returned empty audio.');
+    }
+    return audio;
+  },
+
   // ── Healthcare Search & Maps API ─────────────────────────────────────────
   async searchHealthcarePlaces(params: {
     q?: string;
