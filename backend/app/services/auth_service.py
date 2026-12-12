@@ -30,7 +30,12 @@ class _PostgresCompatConnection:
         except ImportError as exc:
             raise RuntimeError("PostgreSQL support requires psycopg[binary].") from exc
 
-        self._conn = psycopg.connect(dsn, row_factory=dict_row, sslmode="require")
+        self._conn = psycopg.connect(
+            dsn,
+            row_factory=dict_row,
+            sslmode="require",
+            prepare_threshold=None,
+        )
         set_json_loads(
             lambda value: value.decode("utf-8") if isinstance(value, bytes) else value,
             self._conn,
