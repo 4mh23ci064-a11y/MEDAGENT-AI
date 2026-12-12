@@ -108,9 +108,9 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onSuccess, onBac
   };
 
   return (
-    <div className="min-h-screen min-h-[100svh] w-full bg-slate-950 text-slate-100 flex flex-col justify-between p-3 sm:p-8 overflow-x-hidden">
+    <div className="admin-auth-page min-h-screen min-h-[100svh] w-full bg-slate-950 text-slate-100 flex flex-col justify-between px-3 py-5 sm:p-8 overflow-x-hidden">
       <div className="flex-1 min-w-0 flex items-center justify-center py-4">
-        <div className="w-full min-w-0 max-w-md mx-auto rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-5 sm:p-8 space-y-5">
+        <div className="admin-auth-card w-full min-w-0 max-w-md mx-auto rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-8 space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
@@ -177,7 +177,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onSuccess, onBac
           )}
 
           {mode === 'login' ? (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="w-full min-w-0 space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-slate-300">Administrator Email</label>
                 <div className="relative flex items-center">
@@ -188,7 +188,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onSuccess, onBac
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="admin@infiheal.ai"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-500/50"
+                    className="block w-full min-w-0 box-border text-left bg-slate-950 border border-slate-800 rounded-xl pl-11 pr-3 py-3 text-base sm:text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/50"
                   />
                 </div>
               </div>
@@ -203,7 +203,7 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onSuccess, onBac
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••••••"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-10 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-500/50"
+                    className="block w-full min-w-0 box-border text-left bg-slate-950 border border-slate-800 rounded-xl pl-11 pr-11 py-3 text-base sm:text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/50"
                   />
                   <button
                     type="button"

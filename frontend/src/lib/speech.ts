@@ -406,125 +406,174 @@ export class SpeechEngine {
     this.playNextSentence(lang, onStart, onEnd, onError);
   }
 
+  private async waitForVoices(): Promise<SpeechSynthesisVoice[]> {
+    if (!this.isSpeechSynthesisSupported()) return [];
+
+    const synthesis = window.speechSynthesis;
+    let voices = synthesis.getVoices();
+    if (voices.length > 0) return voices;
+
+    // Mobile browsers (especially Safari and Android WebView) may populate
+    // their voice list asynchronously after the first getVoices() call.
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        try {
+          (synthesis as any).removeEventListener?.('voiceschanged', onVoicesChanged);
+        } catch (_) {}
+        resolve();
+      };
+      const onVoicesChanged = () => {
+        if (synthesis.getVoices().length > 0) finish();
+      };
+      const timeout = setTimeout(finish, 1400);
+
+      try {
+        (synthesis as any).addEventListener?.('voiceschanged', onVoicesChanged);
+        synthesis.getVoices();
+      } catch (_) {
+        finish();
+      }
+    });
+
+    voices = synthesis.getVoices();
+    return voices;
+  }
+
+  private isLikelyMaleVoice(voice: SpeechSynthesisVoice): boolean {
+    const identity = `${voice.name || ''} ${voice.voiceURI || ''}`.toLowerCase();
+    // Voice names/URIs are the only gender hint exposed by the browser API.
+    // Include common Apple, Google/Android and Microsoft voice names.
+    return /(^|[^a-z])(male|david|daniel|alex|fred|ralph|tom|oliver|arthur|guy|mark|george|james|richard|michael|thomas|aaron|lee|jorge|stefan|ravi|andrew|brian|chris)(?=$|[^a-z])/.test(identity)
+      && !/(^|[^a-z])(female|zira|susan|samantha|victoria|karen|hazel|catherine|heera|priya|swara|geeta|meera|veena|kalpana)(?=$|[^a-z])/.test(identity);
+  }
+
   private playNextSentence(
     lang: LanguageCode,
     onStart?: () => void,
     onEnd?: () => void,
     onError?: (err: string) => void
   ) {
-    if (this.sentenceQueue.length === 0) {
-      this.isSpeakingQueue = false;
-      onEnd?.();
-      return;
-    }
+    void (async () => {
+      if (this.sentenceQueue.length === 0) {
+        this.isSpeakingQueue = false;
+        onEnd?.();
+        return;
+      }
 
-    this.isSpeakingQueue = true;
-    const sentence = this.sentenceQueue.shift()!;
-    const utterance = new SpeechSynthesisUtterance(sentence);
-    const langObj = LANGUAGES.find(l => l.code === lang);
-    utterance.lang = langObj?.speechCode || 'en-US';
+      this.isSpeakingQueue = true;
+      const voices = await this.waitForVoices();
+      if (this.sentenceQueue.length === 0) {
+        this.isSpeakingQueue = false;
+        onEnd?.();
+        return;
+      }
 
-    // Tone & Pitch shaping according to Male or Female choice
-    if (this.voiceGender === 'male') {
-      utterance.pitch = 0.88;
-      utterance.rate = 1.0;
-    } else {
-      utterance.pitch = 1.12;
-      utterance.rate = 1.03;
-    }
+      const sentence = this.sentenceQueue.shift()!;
+      const utterance = new SpeechSynthesisUtterance(sentence);
+      const langObj = LANGUAGES.find(l => l.code === lang);
+      utterance.lang = langObj?.speechCode || 'en-US';
+      utterance.volume = 1;
 
-    const voices = window.speechSynthesis.getVoices();
-    const targetLang = (langObj?.speechCode || 'en-US').toLowerCase();
-    const langPrefix = targetLang.slice(0, 2);
+      const targetLang = (langObj?.speechCode || 'en-US').toLowerCase();
+      const langPrefix = targetLang.slice(0, 2);
+      const normalizedVoiceLang = (voice: SpeechSynthesisVoice) => voice.lang.toLowerCase().replace(/_/g, '-');
+      const languageVoices = voices.filter(voice => {
+        const voiceLang = normalizedVoiceLang(voice);
+        return voiceLang === targetLang || voiceLang.startsWith(`${langPrefix}-`);
+      });
 
-    // Filter voices matching the language code
-    const langVoices = voices.filter(v => 
-      v.lang.toLowerCase() === targetLang ||
-      v.lang.toLowerCase().replace('_', '-').startsWith(targetLang) ||
-      v.lang.toLowerCase().startsWith(langPrefix)
-    );
+      let chosenVoice: SpeechSynthesisVoice | undefined;
+      let confirmedMaleVoice = false;
 
-    let chosenVoice: SpeechSynthesisVoice | undefined;
-
-    const maleKeywords = ['male', 'david', 'ravi', 'george', 'guy', 'mark', 'michael', 'stefan', 'neerja_m', 'james', 'richard'];
-    const femaleKeywords = ['female', 'zira', 'susan', 'catherine', 'heera', 'priya', 'swara', 'geeta', 'meera', 'samantha', 'victoria', 'karen', 'hazel', 'veena', 'kalpana'];
-
-    if (langVoices.length > 0) {
       if (this.voiceGender === 'male') {
-        chosenVoice = langVoices.find(v => {
-          const name = v.name.toLowerCase();
-          return maleKeywords.some(k => name.includes(k)) && !femaleKeywords.some(k => name.includes(k));
-        });
-      } else {
-        chosenVoice = langVoices.find(v => {
-          const name = v.name.toLowerCase();
-          return femaleKeywords.some(k => name.includes(k));
-        });
-      }
+        // Prefer a male voice for the selected language. Never silently choose
+        // a known female voice just because it is first in the browser list.
+        chosenVoice = languageVoices.find(voice => this.isLikelyMaleVoice(voice));
+        confirmedMaleVoice = !!chosenVoice;
 
-      // If no gender-specific match within the language, take the first language voice
-      if (!chosenVoice) {
-        chosenVoice = langVoices[0];
-      }
-    }
-
-    // Fallback: If no voice exists for this specific Indian regional language on this system,
-    // try to find a gender-matched Indian English voice (e.g. en-IN) or any system voice
-    if (!chosenVoice) {
-      const inVoices = voices.filter(v => v.lang.toLowerCase().includes('in'));
-      if (inVoices.length > 0) {
-        if (this.voiceGender === 'male') {
-          chosenVoice = inVoices.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k))) || inVoices[0];
-        } else {
-          chosenVoice = inVoices.find(v => femaleKeywords.some(k => v.name.toLowerCase().includes(k))) || inVoices[0];
+        // English male system voices are a useful fallback for English locales.
+        if (!chosenVoice && langPrefix === 'en') {
+          chosenVoice = voices.find(voice => this.isLikelyMaleVoice(voice));
+          confirmedMaleVoice = !!chosenVoice;
         }
+
+        // If the OS does not expose gender metadata or a male voice for this
+        // language, keep the requested language and lower pitch distinctly.
+        if (!chosenVoice) {
+          chosenVoice = languageVoices[0] || voices.find(voice => normalizedVoiceLang(voice) === targetLang) || voices[0];
+        }
+      } else {
+        const femaleKeywords = ['female', 'zira', 'susan', 'samantha', 'victoria', 'karen', 'hazel', 'catherine', 'heera', 'priya', 'swara', 'geeta', 'meera', 'veena', 'kalpana'];
+        chosenVoice = languageVoices.find(voice => {
+          const identity = `${voice.name || ''} ${voice.voiceURI || ''}`.toLowerCase();
+          return femaleKeywords.some(keyword => identity.includes(keyword));
+        }) || languageVoices[0] || voices.find(voice => normalizedVoiceLang(voice) === targetLang) || voices[0];
       }
-    }
 
-    if (chosenVoice) {
-      utterance.voice = chosenVoice;
-    }
-
-    if (window.speechSynthesis.paused) {
-      window.speechSynthesis.resume();
-    }
-
-    let isFinished = false;
-    const finishUtterance = () => {
-      if (isFinished) return;
-      isFinished = true;
-      if (watchdog) clearTimeout(watchdog);
-      this.playNextSentence(lang, undefined, onEnd, onError);
-    };
-
-    // Safety watchdog: max 8 seconds per sentence so TTS never stalls
-    const watchdog = setTimeout(() => {
-      finishUtterance();
-    }, 8000);
-
-    utterance.onstart = () => {
-      onStart?.();
-    };
-
-    utterance.onend = () => {
-      finishUtterance();
-    };
-
-    utterance.onerror = (e) => {
-      if (e.error !== 'interrupted' && e.error !== 'canceled') {
-        onError?.(e.error);
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
       }
-      finishUtterance();
-    };
 
-    this.currentUtterance = utterance;
-    try {
-      window.speechSynthesis.speak(utterance);
-    } catch (e) {
-      finishUtterance();
-    }
+      // Browser speech APIs do not expose a standardized voice-gender field.
+      // When no male voice can be identified, use a lower-pitch fallback rather
+      // than the previous default (often female) voice at near-normal pitch.
+      if (this.voiceGender === 'male') {
+        utterance.pitch = confirmedMaleVoice ? 0.92 : 0.62;
+        utterance.rate = 0.98;
+      } else {
+        utterance.pitch = 1.12;
+        utterance.rate = 1.03;
+      }
+
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+
+      let isFinished = false;
+      const finishUtterance = () => {
+        if (isFinished) return;
+        isFinished = true;
+        if (watchdog) clearTimeout(watchdog);
+        this.playNextSentence(lang, undefined, onEnd, onError);
+      };
+
+      // Keep the existing queue watchdog and turn-by-turn speech flow.
+      const watchdog = setTimeout(() => {
+        finishUtterance();
+      }, 8000);
+
+      utterance.onstart = () => {
+        onStart?.();
+      };
+
+      utterance.onend = () => {
+        finishUtterance();
+      };
+
+      utterance.onerror = (event) => {
+        if (event.error !== 'interrupted' && event.error !== 'canceled') {
+          onError?.(event.error);
+        }
+        finishUtterance();
+      };
+
+      this.currentUtterance = utterance;
+      try {
+        window.speechSynthesis.speak(utterance);
+      } catch (_) {
+        finishUtterance();
+      }
+    })().catch((error) => {
+      console.warn('[SpeechEngine] Could not start speech:', error);
+      this.isSpeakingQueue = false;
+      onError?.('speech-start-failed');
+      onEnd?.();
+    });
   }
-
 
   public stopSpeaking() {
     this.sentenceQueue = [];

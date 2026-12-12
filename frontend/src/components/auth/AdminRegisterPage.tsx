@@ -85,9 +85,9 @@ export const AdminRegisterPage: React.FC<AdminRegisterPageProps> = ({
   };
 
   return (
-    <div className="min-h-screen min-h-[100svh] w-full bg-slate-950 text-slate-100 flex flex-col justify-between p-3 sm:p-8 overflow-x-hidden">
+    <div className="admin-auth-page min-h-screen min-h-[100svh] w-full bg-slate-950 text-slate-100 flex flex-col justify-between px-3 py-5 sm:p-8 overflow-x-hidden">
       <div className="flex-1 min-w-0 flex items-center justify-center py-4">
-        <div className="w-full min-w-0 max-w-md mx-auto rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-5 sm:p-8 space-y-5">
+        <div className="admin-auth-card w-full min-w-0 max-w-md mx-auto rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-4 sm:p-8 space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
@@ -173,7 +173,7 @@ export const AdminRegisterPage: React.FC<AdminRegisterPageProps> = ({
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       placeholder="Prajwal DL"
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3 py-2.5 text-xs text-slate-100 focus:outline-none focus:border-cyan-500/50"
+                      className="block w-full min-w-0 box-border text-left bg-slate-950 border border-slate-800 rounded-xl pl-11 pr-3 py-3 text-base sm:text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-cyan-500/50"
                     />
                   </div>
                 </div>

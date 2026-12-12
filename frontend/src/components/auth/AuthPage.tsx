@@ -152,7 +152,7 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen min-h-[100svh] w-full bg-slate-950 text-slate-100 flex items-center justify-center p-3 sm:p-6 relative overflow-x-hidden overflow-y-auto">
+    <div className="auth-page min-h-screen min-h-[100svh] w-full bg-slate-950 text-slate-100 flex items-start sm:items-center justify-center px-3 pt-16 pb-6 sm:p-6 relative overflow-x-hidden overflow-y-auto">
       {/* Subtle healthcare ambient glow */}
       <div className="absolute -top-32 -left-32 w-96 h-96 bg-[#20D9E8]/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-[#8875FF]/15 rounded-full blur-3xl pointer-events-none" />
@@ -167,9 +167,9 @@ export const AuthPage: React.FC = () => {
         <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
       </button>
 
-      <div className="w-full min-w-0 max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden">
+      <div className="auth-page-card w-full min-w-0 max-w-[32rem] lg:max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl overflow-hidden">
         {/* Left Branding Panel */}
-        <div className="min-w-0 p-5 sm:p-10 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/50 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between space-y-8">
+        <div className="auth-brand-panel order-2 lg:order-1 min-w-0 p-4 sm:p-10 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/50 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between space-y-8">
           <div className="space-y-6">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 p-0.5 shadow-lg shadow-emerald-500/20">
@@ -230,7 +230,7 @@ export const AuthPage: React.FC = () => {
         </div>
 
         {/* Right Form Panel */}
-        <div className="min-w-0 p-5 sm:p-10 flex flex-col justify-center">
+        <div className="auth-form-panel order-1 lg:order-2 min-w-0 w-full p-4 sm:p-10 flex flex-col justify-center">
           {/* Dual Login Option Selector */}
           <div className="grid grid-cols-2 gap-2.5 mb-6">
             <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/40 text-left">
@@ -278,12 +278,12 @@ export const AuthPage: React.FC = () => {
 
           {/* LOGIN FORM */}
           {mode === 'login' && (
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin} className="auth-form w-full max-w-md mx-auto space-y-4">
               <div>
                 <label htmlFor="auth-login-email" className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Email Address
                 </label>
-                <div className="relative">
+                <div className="relative w-full">
                   <Mail className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
                   <input
                     id="auth-login-email"
@@ -292,7 +292,7 @@ export const AuthPage: React.FC = () => {
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full min-w-0 bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2.5 text-sm sm:text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="block w-full min-w-0 box-border text-left bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-3 py-3 text-base sm:text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               </div>
@@ -301,7 +301,7 @@ export const AuthPage: React.FC = () => {
                 <label htmlFor="auth-login-password" className="block text-xs font-semibold text-slate-300 mb-1.5">
                   Password
                 </label>
-                <div className="relative">
+                <div className="relative w-full">
                   <Lock className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
                   <input
                     id="auth-login-password"
@@ -310,7 +310,7 @@ export const AuthPage: React.FC = () => {
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter your password"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-10 py-2.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+                    className="block w-full min-w-0 box-border text-left bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-11 py-3 text-base sm:text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500"
                   />
                   <button
                     type="button"
@@ -365,7 +365,7 @@ export const AuthPage: React.FC = () => {
 
           {/* REGISTRATION FORM */}
           {mode === 'register' && (
-            <form onSubmit={handleRegister} className="space-y-3">
+            <form onSubmit={handleRegister} className="auth-form w-full max-w-md mx-auto space-y-3">
               <div>
                 <label htmlFor="auth-reg-name" className="block text-xs font-semibold text-slate-300 mb-1">
                   Full Name *

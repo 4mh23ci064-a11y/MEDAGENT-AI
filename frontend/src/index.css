@@ -380,3 +380,93 @@ html:not(.dark) button[class*="from-purple-600"] * {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Authentication page: phone-only centering and readable full-width fields. */
+@media (max-width: 767px) {
+  .auth-page {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 100svh;
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+
+  .auth-page-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 32rem;
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+
+  .auth-form-panel,
+  .auth-brand-panel,
+  .auth-form {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .auth-form {
+    margin-inline: auto;
+    text-align: left;
+  }
+
+  .auth-form > div,
+  .auth-form .relative {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .auth-form input,
+  .auth-form select,
+  .auth-form textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    box-sizing: border-box;
+    text-align: left;
+    font-size: 16px;
+  }
+
+  .admin-auth-page {
+    align-items: stretch;
+    justify-content: flex-start;
+    min-height: 100svh;
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+  }
+
+  .admin-auth-page > div:first-child {
+    width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .admin-auth-card {
+    width: 100%;
+    max-width: 28rem;
+    min-width: 0;
+    margin-inline: auto;
+    box-sizing: border-box;
+  }
+
+  .admin-auth-card input,
+  .admin-auth-card select,
+  .admin-auth-card textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    box-sizing: border-box;
+    text-align: left;
+    font-size: 16px;
+  }
+}
