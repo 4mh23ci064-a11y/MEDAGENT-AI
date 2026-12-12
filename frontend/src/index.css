@@ -359,3 +359,24 @@ html:not(.dark) button[class*="from-purple-600"] * {
     gap: 0.25rem;
   }
 }
+
+
+/* Focused mobile corrections for authentication and voice screens. */
+@media (max-width: 767px) {
+  .auth-page, .auth-page * {
+    min-width: 0;
+  }
+
+  .auth-page input, .auth-page select, .auth-page textarea {
+    font-size: 16px;
+  }
+
+  /* Keep modal content scrollable within short phone viewports. */
+  [role="dialog"] {
+    max-width: calc(100vw - 1rem);
+  }
+
+  button {
+    overflow-wrap: anywhere;
+  }
+}
