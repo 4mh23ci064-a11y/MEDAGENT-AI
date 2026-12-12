@@ -30,6 +30,10 @@ export class SpeechEngine {
   private _usingMrFallback: boolean = false;
   private _mrSilenceCount: number = 0;         // consecutive silent polls
   private _mrLastTranscript: string = '';       // debounce identical results
+  private _mrChunkSequence: number = 0;
+  private _mrNextTranscriptSequence: number = 0;
+  private _mrTranscriptResults: Map<number, string> = new Map();
+  private _mrTranscriptAccumulator: string = '';
   private mobileAudio: HTMLAudioElement | null = null;
   private mobileAudioUrl: string | null = null;
 
@@ -289,6 +293,10 @@ export class SpeechEngine {
     if (this._usingMrFallback) return;
     this._mrSilenceCount = 0;
     this._mrLastTranscript = '';
+    this._mrChunkSequence = 0;
+    this._mrNextTranscriptSequence = 0;
+    this._mrTranscriptResults.clear();
+    this._mrTranscriptAccumulator = '';
 
     if (typeof navigator === 'undefined' ||
         !navigator.mediaDevices?.getUserMedia ||
@@ -375,12 +383,18 @@ export class SpeechEngine {
       this._usingMrFallback = false;
       this.onErrorCallback?.('mobile-recording-failed');
     };
-    recorder.onstop = async () => {
+    recorder.onstop = () => {
       if (!this._usingMrFallback || this.isSpeakingQueue) return;
       const blob = new Blob(this._mrChunks, { type: actualMime });
       this._mrChunks = [];
-      await this._sendChunkToGemini(blob, lang, actualMime);
-      if (this._usingMrFallback && !this.isSpeakingQueue) this._startMrRecordingCycle(lang);
+      const sequence = this._mrChunkSequence++;
+
+      // Start the next recording immediately. Do not leave a 1–3 second
+      // microphone gap while Gemini transcribes the previous audio chunk.
+      if (this._usingMrFallback && !this.isSpeakingQueue) {
+        this._startMrRecordingCycle(lang);
+      }
+      void this._sendChunkToGemini(blob, lang, actualMime, sequence);
     };
 
     try {
@@ -397,11 +411,84 @@ export class SpeechEngine {
     }
   }
 
-  private async _sendChunkToGemini(blob: Blob, lang: LanguageCode, mime: string) {
+  private mergeMobileTranscript(existing: string, incoming: string): string {
+    const current = existing.trim();
+    const next = incoming.trim();
+    if (!current) return next;
+    if (!next) return current;
+
+    const currentNorm = current.toLowerCase();
+    const nextNorm = next.toLowerCase();
+    if (currentNorm === nextNorm || currentNorm.includes(nextNorm)) return current;
+    if (nextNorm.includes(currentNorm)) return next;
+
+    const currentWords = current.split(/\s+/);
+    const nextWords = next.split(/\s+/);
+    const maxOverlap = Math.min(currentWords.length, nextWords.length, 12);
+    let overlap = 0;
+    for (let count = maxOverlap; count > 0; count--) {
+      const tail = currentWords.slice(-count).join(' ').toLowerCase();
+      const head = nextWords.slice(0, count).join(' ').toLowerCase();
+      if (tail === head) {
+        overlap = count;
+        break;
+      }
+    }
+    return [...currentWords, ...nextWords.slice(overlap)].join(' ').trim();
+  }
+
+  private queueMobileTranscriptResult(sequence: number, transcript: string) {
+    if (!this._usingMrFallback) return;
+    this._mrTranscriptResults.set(sequence, transcript);
+
+    // API requests can finish out of order; process chunk transcripts in the
+    // same chronological order in which the recorder captured them.
+    while (this._mrTranscriptResults.has(this._mrNextTranscriptSequence)) {
+      const chunkText = (this._mrTranscriptResults.get(this._mrNextTranscriptSequence) || '').trim();
+      this._mrTranscriptResults.delete(this._mrNextTranscriptSequence);
+      this._mrNextTranscriptSequence++;
+
+      if (!chunkText || chunkText.toUpperCase() === 'SILENCE') {
+        this._mrSilenceCount++;
+        if (this._mrTranscriptAccumulator && this._mrSilenceCount >= 1) {
+          if (this.silenceTimer) clearTimeout(this.silenceTimer);
+          this.silenceTimer = setTimeout(() => {
+            if (!this._usingMrFallback || this.isSpeakingQueue) return;
+            const finalText = this._mrTranscriptAccumulator.trim();
+            this._mrTranscriptAccumulator = '';
+            this._mrLastTranscript = '';
+            if (finalText.length > 1) this.onResultCallback?.(finalText, true);
+          }, 900);
+        }
+        continue;
+      }
+
+      this._mrSilenceCount = 0;
+      const merged = this.mergeMobileTranscript(this._mrTranscriptAccumulator, chunkText);
+      if (!merged || merged === this._mrTranscriptAccumulator) continue;
+
+      this._mrTranscriptAccumulator = merged;
+      this._mrLastTranscript = chunkText;
+      this.onResultCallback?.(merged, false);
+
+      if (this.silenceTimer) clearTimeout(this.silenceTimer);
+      // A chunk is three seconds long. Keep listening through the next chunk
+      // instead of treating the recorder's stop event as the user's pause.
+      this.silenceTimer = setTimeout(() => {
+        if (!this._usingMrFallback || this.isSpeakingQueue) return;
+        const finalText = this._mrTranscriptAccumulator.trim();
+        this._mrTranscriptAccumulator = '';
+        this._mrLastTranscript = '';
+        if (finalText.length > 1) this.onResultCallback?.(finalText, true);
+      }, 6500);
+    }
+  }
+
+  private async _sendChunkToGemini(blob: Blob, lang: LanguageCode, mime: string, sequence: number) {
     try {
       if (!this._usingMrFallback || this.isSpeakingQueue) return;
       if (!blob.size || blob.size < 500) {
-        this._mrSilenceCount++;
+        this.queueMobileTranscriptResult(sequence, '');
         return;
       }
 
@@ -433,21 +520,7 @@ export class SpeechEngine {
       }
 
       const transcript: string = (data.transcript || '').trim();
-      if (!transcript || transcript === this._mrLastTranscript) {
-        this._mrSilenceCount++;
-        return;
-      }
-
-      this._mrSilenceCount = 0;
-      this._mrLastTranscript = transcript;
-      this.onResultCallback?.(transcript, false);
-
-      if (this.silenceTimer) clearTimeout(this.silenceTimer);
-      this.silenceTimer = setTimeout(() => {
-        if (!this._usingMrFallback || this.isSpeakingQueue) return;
-        this._mrLastTranscript = '';
-        this.onResultCallback?.(transcript, true);
-      }, 600);
+      this.queueMobileTranscriptResult(sequence, transcript);
     } catch (error) {
       console.warn('[MediaRecorder] Transcription request failed:', error);
       this._usingMrFallback = false;
@@ -463,6 +536,11 @@ export class SpeechEngine {
     }
     this._mediaRecorder = null;
     this._mrChunks = [];
+    this._mrTranscriptResults.clear();
+    this._mrTranscriptAccumulator = '';
+    this._mrLastTranscript = '';
+    this._mrChunkSequence = 0;
+    this._mrNextTranscriptSequence = 0;
     if (this._mrStream) {
       this._mrStream.getTracks().forEach(t => t.stop());
       this._mrStream = null;
