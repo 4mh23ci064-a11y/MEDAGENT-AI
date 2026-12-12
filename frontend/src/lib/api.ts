@@ -213,6 +213,33 @@ export const api = {
     }
   },
 
+  // ── Mobile voice transcription API ──────────────────────────────────────
+  async transcribeVoice(
+    audio: Blob,
+    language: string,
+    mimeType?: string
+  ): Promise<{ transcript: string; error?: string | null }> {
+    const form = new FormData();
+    const normalizedMime = (mimeType || audio.type || 'audio/webm').split(';')[0].toLowerCase();
+    const extension = normalizedMime.includes('mp4') || normalizedMime.includes('m4a') ? 'mp4'
+      : normalizedMime.includes('ogg') ? 'ogg'
+      : normalizedMime.includes('wav') ? 'wav'
+      : normalizedMime.includes('aac') ? 'aac'
+      : 'webm';
+
+    form.append('file', audio, `audio.${extension}`);
+    form.append('language', language);
+
+    const res = await fetch(`${API_BASE}/voice/transcribe`, {
+      method: 'POST',
+      body: form
+    });
+    return await safeJson<{ transcript: string; error?: string | null }>(
+      res,
+      'Voice transcription failed'
+    );
+  },
+
   // ── Mobile voice synthesis API ──────────────────────────────────────────
   async synthesizeVoice(text: string, language: string, gender: 'male' | 'female'): Promise<Blob> {
     const res = await fetch(`${API_BASE}/voice/synthesize`, {
