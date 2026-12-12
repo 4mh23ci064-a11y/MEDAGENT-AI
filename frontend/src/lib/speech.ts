@@ -70,7 +70,6 @@ export class SpeechEngine {
     if (!this.mobileAudio) {
       this.mobileAudio = new Audio();
       this.mobileAudio.preload = 'auto';
-      this.mobileAudio.playsInline = true;
       this.mobileAudio.setAttribute('playsinline', '');
       this.mobileAudio.setAttribute('webkit-playsinline', '');
     }
@@ -730,7 +729,6 @@ export class SpeechEngine {
         audio.pause();
         audio.src = blobUrl;
         audio.volume = 1;
-        audio.playsInline = true;
         audio.setAttribute('playsinline', '');
         audio.setAttribute('webkit-playsinline', '');
         audio.load();
