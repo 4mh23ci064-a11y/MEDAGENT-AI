@@ -24,6 +24,7 @@ import { AdminRegisterPage } from './components/auth/AdminRegisterPage';
 import { Footer } from './components/layout/Footer';
 import { DoctorHandoffDashboard } from './components/summary/DoctorHandoffDashboard';
 import { api, PatientProfileData } from './lib/api';
+import { speechEngine } from './lib/speech';
 
 export function AppContent() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -40,6 +41,13 @@ export function AppContent() {
   const [authOpen, setAuthOpen] = useState<boolean>(false);
   const [pendingPrompt, setPendingPrompt] = useState<string | undefined>(undefined);
   const [patientContext, setPatientContext] = useState<PatientProfileData | null>(null);
+
+  // Unlock the mobile audio element directly inside the user's tap gesture.
+  // This is a no-op on desktop, which keeps the existing laptop speech path intact.
+  const handleOpenVoice = () => {
+    speechEngine.unlockMobileAudio();
+    setVoiceOpen(true);
+  };
 
   // Load patient context only for regular USER accounts (admins do not access patient records)
   useEffect(() => {
@@ -211,7 +219,7 @@ export function AppContent() {
       
       {/* Top Header */}
       <Header
-        onOpenVoice={() => setVoiceOpen(true)}
+        onOpenVoice={handleOpenVoice}
         onOpenSOS={() => setEmergencyOpen(true)}
         onOpenAuth={() => setAuthOpen(true)}
         onOpenProfile={() => setActiveTab('patient')}
@@ -227,7 +235,7 @@ export function AppContent() {
             setPendingPrompt(undefined);
             setActiveTab(tab);
           }}
-          onStartVoice={() => setVoiceOpen(true)}
+          onStartVoice={handleOpenVoice}
         />
 
         {/* Dynamic Content View Area */}
