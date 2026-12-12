@@ -37,6 +37,7 @@ export class SpeechEngine {
   private _mrGeneration: number = 0;
   private mobileAudio: HTMLAudioElement | null = null;
   private mobileAudioUrl: string | null = null;
+  private mobileAudioSource: AudioBufferSourceNode | null = null;
 
   constructor() {
     if (typeof window !== 'undefined') {
@@ -79,8 +80,22 @@ export class SpeechEngine {
   /** Unlock phone audio playback from a real tap/click. */
   public unlockMobileAudio() {
     if (!this.isMobileDevice()) return;
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (AudioCtx) {
+      try {
+        if (!this.audioContext) this.audioContext = new AudioCtx();
+        if (this.audioContext.state === 'suspended') {
+          void this.audioContext.resume().catch((error) => {
+            console.warn('[Mobile TTS] Could not unlock Web Audio:', error);
+          });
+        }
+      } catch (error) {
+        console.warn('[Mobile TTS] Web Audio unlock failed; using HTML audio fallback:', error);
+      }
+    }
+
     const audio = this.getMobileAudioElement();
-    if (!audio) return;
+    if (!audio || AudioCtx) return;
 
     const sampleRate = 8000;
     const sampleCount = 800;
@@ -507,27 +522,7 @@ export class SpeechEngine {
         return;
       }
 
-      const form = new FormData();
-      const normalizedMime = (mime || blob.type || 'audio/webm').split(';')[0].toLowerCase();
-      const extension = normalizedMime.includes('mp4') ? 'mp4'
-        : normalizedMime.includes('ogg') ? 'ogg'
-        : normalizedMime.includes('wav') ? 'wav'
-        : normalizedMime.includes('aac') ? 'aac'
-        : 'webm';
-      form.append('file', blob, `audio.${extension}`);
-      form.append('language', lang);
-
-      const res = await fetch('/api/voice/transcribe', { method: 'POST', body: form });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => '');
-        if (generation !== this._mrGeneration) return;
-        console.warn('[MediaRecorder] Transcription API failed:', res.status, detail);
-        this._stopMediaRecorderFallback();
-        this.onErrorCallback?.('transcription-failed');
-        return;
-      }
-
-      const data = await res.json();
+      const data = await api.transcribeVoice(blob, lang, mime);
       if (generation !== this._mrGeneration) return;
       if (data.error) {
         console.warn('[MediaRecorder] Transcription service error:', data.error);
@@ -715,6 +710,12 @@ export class SpeechEngine {
         if (finished) return;
         finished = true;
         if (watchdog) clearTimeout(watchdog);
+
+        if (this.mobileAudioSource) {
+          this.mobileAudioSource.onended = null;
+          try { this.mobileAudioSource.stop(); } catch (_) {}
+          this.mobileAudioSource = null;
+        }
         if (this.mobileAudio) {
           this.mobileAudio.onended = null;
           this.mobileAudio.onerror = null;
@@ -733,6 +734,40 @@ export class SpeechEngine {
 
       try {
         const audioBlob = await api.synthesizeVoice(sentence, lang, this.voiceGender);
+
+        // Prefer a user-unlocked Web Audio context on phones. It avoids the
+        // delayed HTMLMediaElement autoplay restriction after the TTS request.
+        const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+        if (AudioCtx) {
+          try {
+            if (!this.audioContext) this.audioContext = new AudioCtx();
+            if (this.audioContext.state === 'suspended') {
+              await this.audioContext.resume();
+            }
+            const audioBuffer = await this.audioContext.decodeAudioData(
+              await audioBlob.arrayBuffer()
+            );
+            const source = this.audioContext.createBufferSource();
+            source.buffer = audioBuffer;
+            source.connect(this.audioContext.destination);
+            this.mobileAudioSource = source;
+            source.onended = () => {
+              if (this.mobileAudioSource === source) this.mobileAudioSource = null;
+              finish(true);
+            };
+            watchdog = setTimeout(() => {
+              onError?.('mobile-audio-playback-timeout');
+              finish(false);
+            }, Math.max(45000, audioBuffer.duration * 1000 + 5000));
+            source.start(0);
+            onStart?.();
+            return;
+          } catch (webAudioError) {
+            console.warn('[Mobile TTS] Web Audio playback unavailable; trying HTML audio:', webAudioError);
+          }
+        }
+
+        // Compatibility fallback for browsers without working Web Audio.
         const audio = this.getMobileAudioElement();
         if (!audio) throw new Error('Mobile audio playback is unavailable.');
 
@@ -901,6 +936,11 @@ export class SpeechEngine {
   }
 
   public stopSpeaking() {
+    if (this.mobileAudioSource) {
+      this.mobileAudioSource.onended = null;
+      try { this.mobileAudioSource.stop(); } catch (_) {}
+      this.mobileAudioSource = null;
+    }
     if (this.mobileAudio) {
       this.mobileAudio.pause();
       this.mobileAudio.onended = null;

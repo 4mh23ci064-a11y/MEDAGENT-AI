@@ -292,6 +292,15 @@ export function useVoiceAgent(patientContext?: any) {
     setPlaces([]);
     clearSentenceQueue();
 
+    // Mobile uses the HTTP chat/transcription flow directly. Avoid relying on
+    // WebSocket support in mobile browsers and embedded webviews. The desktop
+    // WebSocket + Web Speech path below is intentionally unchanged.
+    if (speechEngine.isMobileDevice()) {
+      setStatus('listening');
+      startMicListening(selectedLangRef.current);
+      return;
+    }
+
     try {
       const host = window.location.host;
       const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
