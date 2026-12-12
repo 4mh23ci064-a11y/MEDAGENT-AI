@@ -89,8 +89,15 @@ export function useVoiceAgent(patientContext?: any) {
           playNextSentence();
         }
       },
-      () => {
+      (err) => {
         isTtsBusyRef.current = false;
+        console.warn('[VoiceAgent] Speech playback failed:', err);
+        setErrorMessage(
+          err === 'tap-to-enable-audio'
+            ? 'Tap Listen Now once to enable audio on this phone, then try speaking again.'
+            : 'Cheeku AI could not play the mobile voice response. Check your internet connection and tap Listen Now to retry.'
+        );
+        setStatus('waiting');
       }
     );
   }, []);
@@ -119,6 +126,7 @@ export function useVoiceAgent(patientContext?: any) {
 
   // ── Start microphone ─────────────────────────────────────────────────────
   const startMicListening = useCallback((langToUse?: LanguageCode) => {
+    setErrorMessage(null);
     listeningRef.current = true;
     const targetLang = langToUse || selectedLangRef.current;
     speechEngine.startListening(
@@ -143,9 +151,18 @@ export function useVoiceAgent(patientContext?: any) {
           };
           setErrorMessage(msgs[targetLang] || msgs.en);
         } else if (err === 'audio-capture') {
-          setErrorMessage("No microphone detected. Please connect a microphone or type your question below.");
+          setErrorMessage("No microphone was detected. Check that your phone microphone is available, then tap Listen Now.");
+        } else if (err === 'media-recorder-unsupported') {
+          setErrorMessage("This browser cannot record microphone audio. Update your phone browser or use Chrome on Android / Safari on iPhone.");
+        } else if (err === 'mobile-microphone-start-failed' || err === 'mobile-recording-failed') {
+          setErrorMessage("Phone microphone could not start recording. Tap Listen Now and allow microphone access for this site.");
+        } else if (err === 'transcription-failed') {
+          setErrorMessage("Your phone recorded audio, but speech transcription failed. Check your internet connection and tap Listen Now to retry.");
+        } else if (err === 'speech-recognition-start-failed') {
+          setErrorMessage("The browser could not start speech recognition. Tap Listen Now to retry microphone access.");
+        } else {
+          setErrorMessage("Voice input failed on this device. Check microphone permission and internet access, then tap Listen Now.");
         }
-        // All other errors (network, etc.) are silenced — Gemini fallback auto-activates
       }
     );
   }, []);
@@ -236,7 +253,9 @@ export function useVoiceAgent(patientContext?: any) {
                 // Strict turn-by-turn: wait for user to initiate next turn
                 setStatus('waiting');
               },
-              () => {
+              (err) => {
+                console.warn('[VoiceAgent] Speech playback failed:', err);
+                setErrorMessage('Cheeku AI could not play the voice response. Please try Listen Again.');
                 setStatus('waiting');
               }
             );
