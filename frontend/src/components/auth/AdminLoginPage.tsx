@@ -108,9 +108,9 @@ export const AdminLoginPage: React.FC<AdminLoginPageProps> = ({ onSuccess, onBac
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col justify-between p-4 sm:p-8">
-      <div className="flex-1 flex items-center justify-center">
-        <div className="w-full max-w-md rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-6 sm:p-8 space-y-5">
+    <div className="min-h-screen min-h-[100svh] w-full bg-slate-950 text-slate-100 flex flex-col justify-between p-3 sm:p-8 overflow-x-hidden">
+      <div className="flex-1 min-w-0 flex items-center justify-center py-4">
+        <div className="w-full min-w-0 max-w-md mx-auto rounded-3xl bg-slate-900/90 border border-slate-800 shadow-2xl p-5 sm:p-8 space-y-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="p-2.5 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 text-cyan-400">
