@@ -161,7 +161,7 @@ export const VoiceOrb: React.FC<VoiceOrbProps> = ({ state, onClick }) => {
         ref={canvasRef}
         width={340}
         height={340}
-        className="transition-transform duration-500 group-hover:scale-105"
+        className="h-auto w-full max-w-[340px] transition-transform duration-500 group-hover:scale-105"
       />
     </div>
   );
