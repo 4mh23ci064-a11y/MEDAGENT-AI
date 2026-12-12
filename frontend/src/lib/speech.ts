@@ -507,17 +507,7 @@ export class SpeechEngine {
         return;
       }
 
-      const form = new FormData();
-      const normalizedMime = (mime || blob.type || 'audio/webm').split(';')[0].toLowerCase();
-      const extension = normalizedMime.includes('mp4') ? 'mp4'
-        : normalizedMime.includes('ogg') ? 'ogg'
-        : normalizedMime.includes('wav') ? 'wav'
-        : normalizedMime.includes('aac') ? 'aac'
-        : 'webm';
-      form.append('file', blob, `audio.${extension}`);
-      form.append('language', lang);
-
-      const data = await api.transcribeVoice(blob, lang, actualMime);
+      const data = await api.transcribeVoice(blob, lang, mime);
       if (generation !== this._mrGeneration) return;
       if (data.error) {
         console.warn('[MediaRecorder] Transcription service error:', data.error);
