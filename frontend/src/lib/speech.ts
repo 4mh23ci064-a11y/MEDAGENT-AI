@@ -517,17 +517,7 @@ export class SpeechEngine {
       form.append('file', blob, `audio.${extension}`);
       form.append('language', lang);
 
-      const res = await fetch('/api/voice/transcribe', { method: 'POST', body: form });
-      if (!res.ok) {
-        const detail = await res.text().catch(() => '');
-        if (generation !== this._mrGeneration) return;
-        console.warn('[MediaRecorder] Transcription API failed:', res.status, detail);
-        this._stopMediaRecorderFallback();
-        this.onErrorCallback?.('transcription-failed');
-        return;
-      }
-
-      const data = await res.json();
+      const data = await api.transcribeVoice(blob, lang, actualMime);
       if (generation !== this._mrGeneration) return;
       if (data.error) {
         console.warn('[MediaRecorder] Transcription service error:', data.error);
