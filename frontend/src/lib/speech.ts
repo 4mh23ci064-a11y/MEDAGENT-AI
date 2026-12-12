@@ -53,7 +53,7 @@ export class SpeechEngine {
     }
   }
 
-  private isMobileSpeechDevice(): boolean {
+  public isMobileDevice(): boolean {
     if (typeof navigator === 'undefined') return false;
     const ua = navigator.userAgent || '';
     const isIPadDesktopMode = navigator.platform === 'MacIntel' && (navigator.maxTouchPoints || 0) > 1;
@@ -74,7 +74,7 @@ export class SpeechEngine {
 
   /** Unlock phone audio playback from a real tap/click. */
   public unlockMobileAudio() {
-    if (!this.isMobileSpeechDevice()) return;
+    if (!this.isMobileDevice()) return;
     const audio = this.getMobileAudioElement();
     if (!audio) return;
 
