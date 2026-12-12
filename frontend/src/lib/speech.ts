@@ -146,7 +146,9 @@ export class SpeechEngine {
       ml: { male: "പുരുഷ ശബ്ദം തിരഞ്ഞെടുത്തു.", female: "സ്ത്രീ ശബ്ദം തിരഞ്ഞെടുത്തു." }
     };
     const msg = messages[lang]?.[gender] || messages.en[gender];
-    this.speak(msg, lang);
+    this.speak(msg, lang, undefined, undefined, (error) => {
+      this.onErrorCallback?.(error);
+    });
   }
 
 
@@ -253,7 +255,7 @@ export class SpeechEngine {
 
     // Phones use the app's Gemini transcription path instead of fragile
     // continuous Web Speech implementations. Desktop behavior is unchanged.
-    if (this.isMobileSpeechDevice()) {
+    if (this.isMobileDevice()) {
       this.shouldKeepListening = false;
       if (this.recognition && this.isListening) {
         try { this.recognition.abort(); } catch (_) {}
@@ -577,7 +579,8 @@ export class SpeechEngine {
     onEnd?: () => void,
     onError?: (err: string) => void
   ) {
-    if (!this.isSpeechSynthesisSupported()) {
+    // Mobile uses server-generated audio and does not depend on browser TTS support.
+    if (!this.isMobileDevice() && !this.isSpeechSynthesisSupported()) {
       onError?.("Speech synthesis not supported.");
       return;
     }
@@ -585,8 +588,10 @@ export class SpeechEngine {
     // Stop microphone capture while AI is speaking to prevent feedback loops
     this.stopListening();
 
-    // Instant cancellation of previous speech
-    window.speechSynthesis.cancel();
+    // Cancel only the desktop browser speech queue; mobile uses HTMLAudioElement.
+    if (this.isSpeechSynthesisSupported()) {
+      window.speechSynthesis.cancel();
+    }
     this.sentenceQueue = [];
     this.isSpeakingQueue = false;
 
@@ -756,7 +761,7 @@ export class SpeechEngine {
     onError?: (err: string) => void
   ) {
     void (async () => {
-      if (this.isMobileSpeechDevice()) {
+      if (this.isMobileDevice()) {
       this.playNextMobileSentence(lang, onStart, onEnd, onError);
       return;
     }
