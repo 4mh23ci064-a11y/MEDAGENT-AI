@@ -243,14 +243,14 @@ export function AppContent() {
           {activeTab === 'dashboard' && (
             <DashboardHome
               onNavigate={(tab) => setActiveTab(tab)}
-              onStartVoice={() => setVoiceOpen(true)}
+              onStartVoice={handleOpenVoice}
               onSelectPrompt={handleSelectPrompt}
             />
           )}
 
           {activeTab === 'chat' && (
             <ChatInterface
-              onOpenVoice={() => setVoiceOpen(true)}
+              onOpenVoice={handleOpenVoice}
               patientContext={patientContext}
               initialPrompt={pendingPrompt}
             />
@@ -288,7 +288,7 @@ export function AppContent() {
           {activeTab === 'demo' && (
             <DemoScenarios
               onRunDemoInChat={handleRunDemoInChat}
-              onOpenVoice={() => setVoiceOpen(true)}
+              onOpenVoice={handleOpenVoice}
             />
           )}
 
