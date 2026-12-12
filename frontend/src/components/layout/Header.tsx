@@ -50,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenVoice, onOpenSOS, onOpenAu
         </div>
 
         {/* Live Status Indicators & Action Bar */}
-        <div className="flex items-center gap-2 sm:gap-4">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-4">
           
           {/* AI Operational Status Card */}
           <div className="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-800 text-xs">
@@ -118,11 +118,11 @@ export const Header: React.FC<HeaderProps> = ({ onOpenVoice, onOpenSOS, onOpenAu
           {/* Emergency SOS Button */}
           <button
             onClick={onOpenSOS}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-semibold transition-all hover:scale-105 active:scale-95"
+            className="flex shrink-0 items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/30 text-[10px] sm:text-xs font-semibold transition-all hover:scale-105 active:scale-95"
             title="Emergency Medical Assistance"
           >
             <PhoneCall className="w-3.5 h-3.5 animate-bounce" />
-            <span>SOS 911/112</span>
+            <span className="hidden min-[390px]:inline">SOS 911/112</span>
           </button>
 
           {/* Talk to MedAgent Quick Button */}
