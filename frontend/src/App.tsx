@@ -153,7 +153,7 @@ export function AppContent() {
       normalizedPath === '/';
     return (
       <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col font-sans justify-between">
-        <main className="flex-1 overflow-y-auto bg-slate-950/40 p-2 sm:p-4 md:p-6">
+        <main className="min-w-0 w-full flex-1 overflow-y-auto overflow-x-hidden bg-slate-950/40 p-2 sm:p-4 md:p-6">
           {isAdminRoute ? (
             <AnalyticsDashboard initialSection={normalizedPath === '/admin/users' ? 'users' : 'analytics'} />
           ) : (
@@ -218,7 +218,7 @@ export function AppContent() {
       />
 
       {/* Main Body */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex min-w-0 overflow-hidden">
         
         {/* Navigation Sidebar */}
         <Sidebar
