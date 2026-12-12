@@ -34,6 +34,7 @@ export class SpeechEngine {
   private _mrNextTranscriptSequence: number = 0;
   private _mrTranscriptResults: Map<number, string> = new Map();
   private _mrTranscriptAccumulator: string = '';
+  private _mrGeneration: number = 0;
   private mobileAudio: HTMLAudioElement | null = null;
   private mobileAudioUrl: string | null = null;
 
@@ -295,6 +296,7 @@ export class SpeechEngine {
     if (this._usingMrFallback) return;
     this._mrSilenceCount = 0;
     this._mrLastTranscript = '';
+    this._mrGeneration++;
     this._mrChunkSequence = 0;
     this._mrNextTranscriptSequence = 0;
     this._mrTranscriptResults.clear();
@@ -319,7 +321,7 @@ export class SpeechEngine {
       this._mrStream = stream;
       if (!this.micStream) this.micStream = stream;
       await this.initMicrophoneAnalyser();
-      this._startMrRecordingCycle(lang);
+      this._startMrRecordingCycle(lang, this._mrGeneration);
     } catch (e: any) {
       this._usingMrFallback = false;
       console.warn('[MediaRecorder] Could not access microphone:', e);
@@ -333,8 +335,8 @@ export class SpeechEngine {
     }
   }
 
-  private _startMrRecordingCycle(lang: LanguageCode) {
-    if (!this._usingMrFallback || !this._mrStream) return;
+  private _startMrRecordingCycle(lang: LanguageCode, generation: number) {
+    if (!this._usingMrFallback || generation !== this._mrGeneration || !this._mrStream) return;
     if (typeof MediaRecorder === 'undefined') {
       this._usingMrFallback = false;
       this.onErrorCallback?.('media-recorder-unsupported');
@@ -386,7 +388,7 @@ export class SpeechEngine {
       this.onErrorCallback?.('mobile-recording-failed');
     };
     recorder.onstop = () => {
-      if (!this._usingMrFallback || this.isSpeakingQueue) return;
+      if (!this._usingMrFallback || generation !== this._mrGeneration || this.isSpeakingQueue) return;
       const blob = new Blob(this._mrChunks, { type: actualMime });
       this._mrChunks = [];
       const sequence = this._mrChunkSequence++;
@@ -394,9 +396,9 @@ export class SpeechEngine {
       // Start the next recording immediately. Do not leave a 1–3 second
       // microphone gap while Gemini transcribes the previous audio chunk.
       if (this._usingMrFallback && !this.isSpeakingQueue) {
-        this._startMrRecordingCycle(lang);
+        this._startMrRecordingCycle(lang, generation);
       }
-      void this._sendChunkToGemini(blob, lang, actualMime, sequence);
+      void this._sendChunkToGemini(blob, lang, actualMime, sequence, generation);
     };
 
     try {
@@ -439,8 +441,8 @@ export class SpeechEngine {
     return [...currentWords, ...nextWords.slice(overlap)].join(' ').trim();
   }
 
-  private queueMobileTranscriptResult(sequence: number, transcript: string) {
-    if (!this._usingMrFallback) return;
+  private queueMobileTranscriptResult(sequence: number, transcript: string, generation: number) {
+    if (!this._usingMrFallback || generation !== this._mrGeneration) return;
     this._mrTranscriptResults.set(sequence, transcript);
 
     // API requests can finish out of order; process chunk transcripts in the
@@ -486,11 +488,11 @@ export class SpeechEngine {
     }
   }
 
-  private async _sendChunkToGemini(blob: Blob, lang: LanguageCode, mime: string, sequence: number) {
+  private async _sendChunkToGemini(blob: Blob, lang: LanguageCode, mime: string, sequence: number, generation: number) {
     try {
-      if (!this._usingMrFallback || this.isSpeakingQueue) return;
+      if (!this._usingMrFallback || generation !== this._mrGeneration || this.isSpeakingQueue) return;
       if (!blob.size || blob.size < 500) {
-        this.queueMobileTranscriptResult(sequence, '');
+        this.queueMobileTranscriptResult(sequence, '', generation);
         return;
       }
 
@@ -507,30 +509,34 @@ export class SpeechEngine {
       const res = await fetch('/api/voice/transcribe', { method: 'POST', body: form });
       if (!res.ok) {
         const detail = await res.text().catch(() => '');
+        if (generation !== this._mrGeneration) return;
         console.warn('[MediaRecorder] Transcription API failed:', res.status, detail);
-        this._usingMrFallback = false;
+        this._stopMediaRecorderFallback();
         this.onErrorCallback?.('transcription-failed');
         return;
       }
 
       const data = await res.json();
+      if (generation !== this._mrGeneration) return;
       if (data.error) {
         console.warn('[MediaRecorder] Transcription service error:', data.error);
-        this._usingMrFallback = false;
+        this._stopMediaRecorderFallback();
         this.onErrorCallback?.('transcription-failed');
         return;
       }
 
       const transcript: string = (data.transcript || '').trim();
-      this.queueMobileTranscriptResult(sequence, transcript);
+      this.queueMobileTranscriptResult(sequence, transcript, generation);
     } catch (error) {
+      if (generation !== this._mrGeneration) return;
       console.warn('[MediaRecorder] Transcription request failed:', error);
-      this._usingMrFallback = false;
+      this._stopMediaRecorderFallback();
       this.onErrorCallback?.('transcription-failed');
     }
   }
 
   private _stopMediaRecorderFallback() {
+    this._mrGeneration++;
     this._usingMrFallback = false;
     if (this._mrPollTimer) { clearTimeout(this._mrPollTimer); this._mrPollTimer = null; }
     if (this._mediaRecorder && this._mediaRecorder.state !== 'inactive') {
@@ -545,6 +551,7 @@ export class SpeechEngine {
     this._mrNextTranscriptSequence = 0;
     if (this._mrStream) {
       this._mrStream.getTracks().forEach(t => t.stop());
+      if (this.micStream === this._mrStream) this.micStream = null;
       this._mrStream = null;
     }
   }
