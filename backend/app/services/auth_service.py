@@ -1276,7 +1276,7 @@ class AuthService:
             },
             "system_health": {
                 "ai_engine_status": "Operational",
-                "database_status": "SQLite Connected",
+                "database_status": "PostgreSQL Connected" if self.is_postgres else "SQLite Connected",
                 "safety_guardrails_status": "Active (Red-Flag Screening)",
                 "rbac_status": "Admin Role Enforced",
             },
