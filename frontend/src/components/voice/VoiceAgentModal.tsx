@@ -196,13 +196,13 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/95 backdrop-blur-2xl animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/95 backdrop-blur-2xl animate-in fade-in duration-200 overflow-y-auto">
       
       {/* Background ambient lighting glows */}
       <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[450px] h-[450px] bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-1/4 right-1/4 w-[380px] h-[380px] bg-cyan-500/15 rounded-full blur-3xl pointer-events-none" />
 
-      <div className="relative w-full max-w-3xl rounded-3xl bg-slate-900/95 border border-slate-800 shadow-2xl p-4 sm:p-6 flex flex-col items-center justify-between min-h-[680px] max-h-[94vh] overflow-y-auto">
+      <div className="relative w-full max-w-3xl min-w-0 rounded-3xl bg-slate-900/95 border border-slate-800 shadow-2xl p-3 sm:p-6 flex flex-col items-center justify-start sm:justify-between min-h-0 sm:min-h-[680px] max-h-[96dvh] overflow-y-auto overscroll-contain">
         
         {/* Top Header Bar */}
         <div className="w-full flex flex-wrap items-center justify-between border-b border-slate-800/80 pb-3 gap-2">
@@ -217,7 +217,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
                 status === 'speaking' ? 'bg-emerald-500' : status === 'thinking' ? 'bg-purple-500' : 'bg-cyan-500'
               }`}></span>
             </span>
-            <div className="text-sm font-extrabold text-white flex items-center gap-2">
+            <div className="min-w-0 text-xs sm:text-sm font-extrabold text-white flex flex-wrap items-center gap-2">
               <span>Cheeku AI — Real-Time Voice</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 font-mono font-bold tracking-wider border border-emerald-500/30">
                 LIVE
@@ -226,7 +226,7 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
           </div>
 
           {/* Controls: Language Selector + Voice Gender Selector */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full sm:w-auto min-w-0 flex flex-wrap items-center gap-2">
             
             {/* Language Dropdown */}
             <div className="relative flex items-center gap-1 bg-slate-800/90 border border-slate-700/80 rounded-xl px-2.5 py-1">
@@ -278,13 +278,13 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
         </div>
 
         {/* Quick Language Switching Pills */}
-        <div className="w-full flex items-center justify-center gap-1.5 pt-2 pb-1 overflow-x-auto">
+        <div className="w-full grid grid-cols-3 min-[420px]:grid-cols-6 items-center justify-items-stretch gap-2 pt-2 pb-1">
           {LANGUAGES.map((l) => (
             <button
               key={l.code}
               type="button"
               onClick={() => setVoiceLanguage(l.code)}
-              className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all shrink-0 border ${
+              className={`min-h-9 min-w-0 px-2 py-1.5 rounded-lg text-[11px] leading-tight text-center whitespace-normal break-words font-bold transition-all border ${
                 selectedLanguage === l.code
                   ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 shadow-sm'
                   : 'bg-slate-800/60 text-slate-400 border-slate-700/40 hover:text-slate-200 hover:bg-slate-800'
@@ -312,14 +312,14 @@ export const VoiceAgentModal: React.FC<VoiceAgentModalProps> = ({
         )}
 
         {/* Central Dynamic Voice Orb & Status */}
-        <div className="flex flex-col items-center my-2">
-          <VoiceOrb state={status} onClick={status === 'speaking' ? interruptAI : undefined} />
+        <div className="w-full min-w-0 flex flex-col items-center my-2">
+          <div className="w-full max-w-[240px] sm:max-w-none flex justify-center overflow-hidden"><VoiceOrb state={status} onClick={status === 'speaking' ? interruptAI : undefined} /></div>
           
           <div className="text-center mt-2">
-            <div className="text-base font-bold text-white tracking-wide">
+            <div className="text-center text-sm sm:text-base font-bold text-white tracking-wide break-words">
               {getStatusLabel(status)}
             </div>
-            <div className="text-xs text-slate-400 mt-0.5 flex items-center justify-center gap-2">
+            <div className="max-w-full text-center text-xs text-slate-400 mt-0.5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-2">
               <span>{status === 'speaking' ? '🗣 Speak anytime to interrupt' : 'Ask about diseases, tablets, dosages, precautions or emergency'}</span>
               <span className="w-1.5 h-1.5 rounded-full bg-slate-600"></span>
               <span className="text-cyan-400 font-medium">Voice: {voiceGender === 'female' ? '👩 Female' : '👨 Male'}</span>
